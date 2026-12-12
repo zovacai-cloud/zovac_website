@@ -1,3 +1,4 @@
+import BrandText from '../components/BrandText';
 import { Linkedin, Twitter, Instagram } from 'lucide-react';
 
 export default function Footer() {
@@ -11,7 +12,7 @@ export default function Footer() {
               ZOVAC<span className="logo-dot"></span>
             </a>
             <p className="font-body text-white/50 text-sm leading-relaxed mt-4 max-w-xs">
-              Operational consulting firm building custom systems for workflow automation, AI integration, and strategic business analytics.
+              Workflow automation, custom software and websites for growing businesses.
             </p>
           </div>
 
@@ -19,6 +20,7 @@ export default function Footer() {
           <div>
             <h4 className="font-display font-medium text-white text-sm uppercase tracking-[0.1em] mb-4">Services</h4>
             <ul className="space-y-2">
+              <li><a className="text-white/70 text-sm" href="#faq">Frequently asked questions</a></li>
               {[
                 ['Workflow automation', '/workflow-automation/'],
                 ['Custom software & web development', '/software-web-development/'],
@@ -67,7 +69,7 @@ export default function Footer() {
 
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="font-body text-white/40 text-xs">
-            © {new Date().getFullYear()} ZOVAC. All rights reserved.
+            © {new Date().getFullYear()} <BrandText text="ZOVAC" /> All rights reserved.
           </p>
           <p className="font-body text-white/40 text-xs">
             Operational Systems Reimagined.

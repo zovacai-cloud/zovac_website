@@ -1,0 +1,75 @@
+.guide{color:#fafafa;background:#09090c;font-family:Inter,Arial,sans-serif}
+.guide .frame{width:min(1152px,88%);margin:auto;padding-block:clamp(68px,8vw,124px)}
+.guide .paper,.guide.paper{background:#f3f1eb;color:#171619}
+.guide .mint{background:#88efd4;color:#0b2521}
+.guide small,.guide strong{font:600 12px/1.5 Inter,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+.guide small:before{display:none}
+.guide :is(h2,h3){font-family:'Space Grotesk',Arial,sans-serif;font-weight:500;letter-spacing:-.052em;line-height:1.06;text-wrap:balance}
+.guide h2{font-size:clamp(39px,5vw,76px);margin:24px 0 36px}
+.guide h2 span{color:#e53935}
+.guide h3{font-size:clamp(26px,2.5vw,38px);margin:18px 0}
+.guide p{font-size:clamp(16px,1.23vw,19px);line-height:1.65;opacity:.8}
+.guide nav,.guide .choices{display:flex;flex-wrap:wrap;gap:10px}
+.guide nav a,.guide button,.guide .pill{display:inline-flex;padding:13px 19px;border-radius:40px;border:1px solid #18181b55;font-size:14px;font-weight:500;transition:background .25s,color .25s}
+.guide nav a:hover,.guide .pill{background:#171619;color:white}
+.guide .pill{margin-top:26px}
+.guide .pill:hover{background:#ae2522}
+.guide .offers,.guide .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.guide .offers a,.guide .preview{border-radius:24px;padding:clamp(23px,3vw,42px);background:#121215;position:relative;isolation:isolate;overflow:hidden}
+.guide .offers a{border:1px solid #ffffff30;display:flex;flex-direction:column;background:linear-gradient(135deg,color-mix(in srgb,currentColor 15%,#111115),#101013)}
+.guide .offers img{position:absolute;inset:0 0 auto auto;width:100%;height:67%;object-fit:cover;opacity:.22;filter:saturate(.7);mix-blend-mode:screen;mask-image:linear-gradient(black 45%,transparent);z-index:-1;transition:transform .75s}
+.guide .offers a:hover img{transform:scale(1.09)}
+.guide .offers strong{display:flex;align-items:center;justify-content:space-between;background:#09090ce6;padding:10px 16px;border-radius:24px;gap:16px;width:fit-content;margin-bottom:clamp(120px,12vw,180px)}
+.guide .offers svg{flex-shrink:0}
+.guide .offers h3{color:white;margin-top:auto}
+.guide .offers p{color:white;font-size:16px}
+.guide .split{gap:clamp(42px,7vw,112px);align-items:start}
+.guide .preview{color:white;min-height:455px}
+.guide .choices{margin:20px 0 30px}
+.guide button{border-color:#ffffff60;padding:10px 14px}
+.guide button[aria-pressed=true],.guide button:hover{background:#88efd4;color:#101414}
+.guide .phases strong{color:#88efd4}
+.guide .phases p{margin:8px 0 22px}
+.guide .track img{aspect-ratio:2;object-fit:cover;width:100%;border-radius:18px}
+.guide li,.guide details{padding:25px 0;border-top:1px solid #ffffff36}
+.guide details{border-color:#19191a45}
+.guide summary{display:flex;justify-content:space-between;gap:15px;cursor:pointer;font:500 21px/1.3 'Space Grotesk',Arial,sans-serif;letter-spacing:-.025em}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary:after{content:'+'}
+.guide details[open] summary:after{content:'−'}
+.guide details p{margin-top:16px}
+#case-studies{background:#111115}
+#case-studies .aspect-video{border-radius:18px}
+@media(min-width:901px){.guide .track{position:sticky;top:105px}}
+@media(max-width:900px){.guide .offers,.guide .split{grid-template-columns:1fr}}
+@keyframes guideRise{from{transform:translateY(26px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+.guide .phases,.guide details[open] p{animation:guideRise .38s ease-out}
+@supports(animation-timeline:view()){
+.guide li,.guide .offers a,.guide h2{animation:guideRise linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
+}}
+@media(prefers-reduced-motion:reduce){.guide .offers img{transition:none}}
+#process.guide{background:linear-gradient(90deg,#080a0eea,#080a0ed0),url('/images/zovac-atmosphere.webp') center/cover}
+#process.guide ol{padding:24px 32px;background:#090b12b8;border:1px solid #ffffff24;border-radius:24px;backdrop-filter:blur(12px)}
+/* Image-backed chapters with readable translucent surfaces. */
+.guide .paper,.guide.paper{color:#171619;background:linear-gradient(90deg,#f3f1ebf7,#f3f1ebe8),url('/images/zovac-atmosphere.webp') 60% center/cover}
+.guide .paper>.frame,.guide.paper>.frame{position:relative}
+.guide .paper h2,.guide.paper h2{max-width:1050px}
+.guide .paper nav a,.guide.paper .pill{border-color:#18181b55;background:#f3f1ebcc;color:#171619;backdrop-filter:blur(12px)}
+.guide .paper small,.guide.paper small{color:#53544d}
+.guide.paper details{border-color:#19191a45}
+.guide.paper .split>div:last-of-type{background:#f7f5efb8;backdrop-filter:blur(14px);border:1px solid #19191a25;border-radius:20px;padding:24px}
+.guide .mint{color:#0b2521;background:linear-gradient(100deg,#88efd4f5,#88efd4e3),url('/images/zovac-atmosphere.webp') right center/cover}
+#budget .preview{background:#101817c9;backdrop-filter:blur(16px);border:1px solid #b4f4dc45;border-radius:18px;min-height:420px}
+.guide .preview,.guide .preview button,.guide .preview p,.guide .preview strong,.guide .preview small{font-family:Arial,Helvetica,sans-serif;letter-spacing:normal;text-transform:none}
+.guide .preview small{font-size:14px;font-weight:400;color:#c7d6d0}
+.guide .preview small:before{display:none}
+.guide .preview strong{font-size:16px;font-weight:600;color:#b2ebd5}
+.guide .preview p{font-size:17px;line-height:1.65;opacity:1;color:#e0e5e2}
+.guide .preview button{font-size:15px;font-weight:400;border-radius:8px}
+.guide .phases p{margin:10px 0 30px}
+#process.guide{background:linear-gradient(90deg,#10151af0,#10151ade),url('/images/zovac-atmosphere.webp') center/cover}
+#founder{background:linear-gradient(90deg,#17131cf5,#17131ce0),url('/images/zovac-atmosphere.webp') center/cover}
+#case-studies{background:linear-gradient(110deg,#171522f5,#171522e5),url('/images/zovac-atmosphere.webp') center/cover}
+
+.guide .paper nav a:hover,.guide.paper .pill{background:#171619;color:#fff}

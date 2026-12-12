@@ -1,3 +1,4 @@
+import BrandText from '../components/BrandText';
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -37,7 +38,7 @@ export default function Founder() {
             Leadership
           </span>
           <h2 className="font-display font-medium text-white text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-tight">
-            The mind behind ZOVAC
+            <BrandText text="The mind behind ZOVAC" />
           </h2>
         </div>
 
@@ -98,7 +99,7 @@ export default function Founder() {
         {/* Team note */}
         <div className="mt-16 md:mt-24 text-center">
           <p className="font-body text-white/50 text-sm max-w-2xl mx-auto">
-            ZOVAC has a team of highly experienced professionals, each bringing deep expertise in automation, system architecture, and business strategy. Together, we deliver operational transformations that last.
+            <BrandText text="ZOVAC has a team of highly experienced professionals, each bringing deep expertise in automation, system architecture, and business strategy. Together, we deliver operational transformations that last." />
           </p>
         </div>
       </div>

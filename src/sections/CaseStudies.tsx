@@ -1,3 +1,4 @@
+import BrandText from '../components/BrandText';
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,9 +10,9 @@ const caseStudies = [
   {
     title: 'FSSAI Compliance Manager',
     industry: 'Food & Compliance',
-    problem: 'Auditing hundreds of products manually was painfully time-consuming, taking days and preventing focus on expansion strategies.',
+    problem: 'A food compliance team spent days checking hundreds of products by hand.',
     solution: 'ZOVAC built a dedicated FSSAI Compliance Manager that automated the entire product auditing workflow.',
-    result: 'Tasks that took days are now completed in a couple of hours. The client gained operational freedom to invest time in business expansion.',
+    result: 'The team now completes the audit in a couple of hours, leaving more time for expansion planning.',
     stats: [
       { icon: Clock, label: 'Time Saved', value: 'Days to Hours' },
       { icon: Users, label: 'Focus Shift', value: 'Expansion Strategy' },
@@ -21,12 +22,12 @@ const caseStudies = [
   {
     title: 'Unified Business System',
     industry: 'Multi-Operation Enterprise',
-    problem: 'Founder overwhelmed with daily sales, client updates, interactions, and end-of-year accounting suffered severely.',
-    solution: 'ZOVAC built a unified system handling clients, customer reporting, accountings, and internal management — all in one platform.',
-    result: 'Saved days of hectic schedules, improved customer relations and retention. An internal profit-killing process was identified and eliminated, increasing margins. Automations saved 29% of resources.',
+    problem: 'A founder had to reconcile sales, client conversations and accounting records across separate tools.',
+    solution: 'ZOVAC built a unified system handling clients, customer reporting, accounting, and internal management — all in one platform.',
+    result: 'The team identified and removed a costly internal process and spent less time preparing client updates.',
     stats: [
-      { icon: TrendingUp, label: 'Margin Increase', value: 'Profit Optimized' },
-      { icon: Clock, label: 'Resource Savings', value: '29% Automated' },
+      { icon: TrendingUp, label: 'Margin Increase', value: 'Improved' },
+      { icon: Clock, label: 'Resource Savings', value: '29%' },
     ],
     image: '/images/case-study-unified.jpg',
   },
@@ -63,10 +64,10 @@ export default function CaseStudies() {
       <div className="max-w-7xl mx-auto">
         <div className="mb-16 md:mb-24">
           <span className="font-body text-xs uppercase tracking-[0.15em] text-[#E53935] mb-4 block">
-            Proven Impact
+            Case studies
           </span>
           <h2 className="font-display font-medium text-white text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-tight max-w-3xl">
-            Case studies that speak results
+            What changed for two teams
           </h2>
         </div>
 
@@ -108,7 +109,7 @@ export default function CaseStudies() {
                   <div>
                     <span className="font-body text-xs uppercase tracking-[0.1em] text-[#E53935] mb-2 block">The Solution</span>
                     <p className="font-body text-white/70 text-sm md:text-base leading-relaxed">
-                      {study.solution}
+                      <BrandText text={study.solution} />
                     </p>
                   </div>
                   <div>
@@ -140,16 +141,6 @@ export default function CaseStudies() {
           ))}
         </div>
 
-        {/* Testimonial highlight */}
-        <div className="mt-24 md:mt-32 border border-white/10 p-8 md:p-12 lg:p-16">
-          <blockquote className="font-serif-body text-white/90 text-lg md:text-xl lg:text-2xl leading-relaxed max-w-4xl">
-            "A Deloitte study found that automating manual processes can reduce operational costs by up to 30%, freeing up significant resources for strategic initiatives."
-          </blockquote>
-          <div className="mt-6 flex items-center gap-3">
-            <div className="w-8 h-px bg-[#E53935]" />
-            <span className="font-body text-white/50 text-sm">Deloitte Automation Impact Study</span>
-          </div>
-        </div>
       </div>
     </section>
   );

@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import BrandText from '../components/BrandText';
+import WhatsAppLink from './WhatsAppLink';
+import { useState, useEffect, useRef } from 'react';
 import { Mail, MapPin, Send, CheckCircle } from 'lucide-react';
 
 const GOOGLE_SCRIPT_URL = import.meta.env.VITE_CONTACT_SCRIPT_URL?.trim();
@@ -20,6 +22,7 @@ const serviceFromPage: Record<string, string> = {
 };
 
 export default function Contact() {
+  const submissionId = useRef('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -40,12 +43,14 @@ export default function Contact() {
   }, []);
 
   const toggleService = (service: string) => {
+    submissionId.current = "";
     setSelectedServices((current) => current.includes(service)
       ? current.filter((item) => item !== service)
       : [...current, service]);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    submissionId.current = "";
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
@@ -54,7 +59,11 @@ export default function Contact() {
     if (isLoading || !isContactConfigured) return;
 
     setSubmitError('');
+    if (!submissionId.current) submissionId.current = crypto.randomUUID();
     const submission = {
+      submissionId: submissionId.current,
+      page: window.location.pathname,
+      referrer: document.referrer ? new URL(document.referrer).hostname : '',
       name: formData.name.trim(),
       email: formData.email.trim(),
       company: formData.company.trim(),
@@ -81,6 +90,8 @@ export default function Contact() {
       const result = await response.json();
       if (result?.ok === true) {
         setSubmitted(true);
+      } else if (result?.code === 'test_entry') {
+        setSubmitError('This entry was identified as a test and was not saved.');
       } else if (result?.code === 'invalid') {
         setSubmitError('Please check that your name and email address are entered correctly.');
       } else {
@@ -94,9 +105,9 @@ export default function Contact() {
   };
 
   return (
-    <section className="relative py-20 md:py-32 lg:py-40 px-6 lg:px-10 overflow-hidden">
+    <section className="contact-scene relative py-20 md:py-32 lg:py-40 px-6 lg:px-10 overflow-hidden">
       {/* Animated fluid background orbs */}
-      <div className="absolute inset-0 bg-black" />
+      <div className="contact-backdrop absolute inset-0" />
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
         <div
           className="absolute -top-[30%] -left-[20%] w-[70%] h-[70%] rounded-full opacity-20"
@@ -124,15 +135,17 @@ export default function Contact() {
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
           {/* Left Column */}
-          <div className="order-2 lg:order-1">
+          <div className={`order-2 lg:order-1 ${submitted ? 'hidden lg:block' : ''}`}>
             <h2 className="font-display font-medium text-white text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-tight mb-6">
-              Scale Faster.
+              What would you like to fix first?
             </h2>
             <p className="font-body text-white/60 text-base md:text-lg leading-relaxed mb-10 max-w-md">
-              Ready to transform your operations? Let's discuss your challenges and build the system that gives you operational freedom.
+              Tell us what’s getting in the way, even if you’re unsure what to build. A small project is welcome.
             </p>
 
             <div className="space-y-6">
+              <p className="text-white/75 text-sm">We use the details you submit to reply to your enquiry and keep a record in our contact sheet.</p>
+              <WhatsAppLink services={selectedServices} />
               <div className="flex items-center gap-4">
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center"
@@ -183,12 +196,14 @@ export default function Contact() {
           </div>
 
           {/* Right Column - Form */}
-          <div id="contact" className="order-1 lg:order-2 scroll-mt-24">
-            <h2 className="lg:hidden font-display font-medium text-white text-4xl tracking-[-0.03em] leading-tight mb-4">Tell us about your project.</h2>
-            <p className="lg:hidden font-body text-white/60 text-base leading-relaxed mb-8">Choose the services you need and tell us what you want to accomplish.</p>
+          <div id="contact" className="order-1 lg:order-2 scroll-mt-24 self-start">
+            {!submitted && <>
+              <h2 className="lg:hidden font-display font-medium text-white text-4xl tracking-[-0.03em] leading-tight mb-4">Tell us about your project.</h2>
+              <p className="lg:hidden font-body text-white/60 text-base leading-relaxed mb-8">Choose the services you need and tell us what you want to accomplish.</p>
+            </>}
             {submitted ? (
-              <div role="status" className="flex flex-col items-center justify-center h-full text-center">
-                <CheckCircle className="w-16 h-16 text-[#E53935] mb-4 animate-bounce" />
+              <div role="status" className="flex min-h-[280px] flex-col items-center justify-center py-12 text-center">
+                <CheckCircle className="w-16 h-16 text-[#E53935] mb-4" />
                 <h3 className="font-display font-medium text-white text-2xl mb-2">Message Sent!</h3>
                 <p className="font-body text-white/60 text-sm">We'll get back to you within 24 hours.</p>
               </div>
@@ -198,9 +213,10 @@ export default function Contact() {
                 className="space-y-6"
               >
                 <div>
-                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2">Name</label>
+                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2" htmlFor="contact-name">Name</label>
                   <input
                     type="text"
+                    id="contact-name"
                     name="name"
                     required
                     maxLength={120}
@@ -213,9 +229,10 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2">Email</label>
+                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2" htmlFor="contact-email">Email</label>
                   <input
                     type="email"
+                    id="contact-email"
                     name="email"
                     required
                     maxLength={254}
@@ -228,9 +245,10 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2">Company</label>
+                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2" htmlFor="contact-company">Company</label>
                   <input
                     type="text"
+                    id="contact-company"
                     name="company"
                     maxLength={160}
                     disabled={isLoading}
@@ -247,15 +265,16 @@ export default function Contact() {
                     {servicesList.map((service) => (
                       <label key={service} className={`flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors ${selectedServices.includes(service) ? 'border-[#E53935] bg-[#E53935]/10 text-white' : 'border-white/15 text-white/65 hover:border-white/35'}`}>
                         <input type="checkbox" name="services" value={service} checked={selectedServices.includes(service)} onChange={() => toggleService(service)} className="accent-[#E53935] w-4 h-4 shrink-0" />
-                        <span className="font-body text-sm">{service}</span>
+                        <span className="font-body text-sm"><BrandText text={service} /></span>
                       </label>
                     ))}
                   </div>
                 </fieldset>
 
                 <div>
-                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2">Message</label>
+                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2" htmlFor="contact-message">Message</label>
                   <textarea
+                    id="contact-message"
                     name="message"
                     rows={4}
                     maxLength={5000}
@@ -263,7 +282,7 @@ export default function Contact() {
                     value={formData.message}
                     onChange={handleChange}
                     className="w-full bg-transparent border-b border-white/15 text-white font-body text-base py-3 px-3 focus:outline-none focus:border-[#E53935] focus:bg-white/[0.02] focus:shadow-[0_8px_32px_-4px_rgba(229,57,53,0.12)] transition-all duration-300 resize-none placeholder:text-white/20 rounded-t-lg hover:bg-white/[0.01]"
-                    placeholder="Tell us about your challenge..."
+                    placeholder="What happens today? What would you like to change? Include a budget or deadline if you have one."
                   />
                 </div>
 

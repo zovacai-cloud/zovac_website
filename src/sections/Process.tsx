@@ -1,203 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MessageSquare, Search, FileText, Hammer, TestTube, Rocket } from 'lucide-react';
-
-gsap.registerPlugin(ScrollTrigger);
-
+import BrandText from '../components/BrandText';
 const steps = [
-  {
-    number: '01',
-    title: 'Discovery Call',
-    description: 'We talk. We listen. We understand your business, your pain points, and your vision. Every engagement starts with a deep-dive conversation.',
-    icon: MessageSquare,
-  },
-  {
-    number: '02',
-    title: 'Problem Identification',
-    description: 'We analyze your workflows, identify core bottlenecks, and pinpoint exactly what is burning your resources and time.',
-    icon: Search,
-  },
-  {
-    number: '03',
-    title: 'One-Page Summary',
-    description: 'You receive a concise summary of identified challenges and a proposed solution architecture — no jargon, just clarity.',
-    icon: FileText,
-  },
-  {
-    number: '04',
-    title: 'System Build',
-    description: 'Upon confirmation, we build your custom system. Tailored software, integrated workflows, and intelligent automation.',
-    icon: Hammer,
-  },
-  {
-    number: '05',
-    title: 'Test & Iterate',
-    description: 'We deploy, test rigorously, gather feedback, and iterate. The system evolves with your business, not against it.',
-    icon: TestTube,
-  },
-  {
-    number: '06',
-    title: 'Operational Freedom',
-    description: 'You get the final product — a system that works for you. Operational freedom, scaled efficiency, and competitive edge.',
-    icon: Rocket,
-  },
-];
-
-function AnimatedNumber({ target, suffix = '', duration = 2000 }: { target: number; suffix?: string; duration?: number }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const hasAnimated = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !hasAnimated.current) {
-            hasAnimated.current = true;
-            const startTime = Date.now();
-            const animate = () => {
-              const elapsed = Date.now() - startTime;
-              const progress = Math.min(elapsed / duration, 1);
-              // Ease out cubic
-              const eased = 1 - Math.pow(1 - progress, 3);
-              setCount(Math.floor(eased * target));
-              if (progress < 1) {
-                requestAnimationFrame(animate);
-              }
-            };
-            requestAnimationFrame(animate);
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [target, duration]);
-
-  return (
-    <span ref={ref}>
-      {count}{suffix}
-    </span>
-  );
-}
+  ['Show us one real example', 'Walk us through a recent order, a missed lead or a report that took too long. We’ll map the steps and identify where work gets stuck.'],
+  ['Agree on the first release', 'You get a one-page summary of the problem, our proposed solution and what can wait. We agree on cost, timing and how to judge success before building.'],
+  ['Build and test together', 'We build the agreed features and test them with your team. For an approval workflow, that includes checking what happens when a request is incomplete or rejected.'],
+  ['Launch and review', 'Compare the result with your starting point, such as hours spent preparing a report or the number of enquiries answered. Use that evidence to decide whether another feature is worth adding.'],
+]
 
 export default function Process() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const itemsRef = useRef<HTMLDivElement[]>([]);
+  return <section id="process" className="guide"><div className="frame split">
+    <div className="track"><small>Our process</small><h2>How we work together<span>.</span></h2>
+      <img src="/images/server-room.jpg" alt="" loading="lazy"/>
+    </div>
+    <ol>{steps.map(([title, copy],i)=><li key={title}>
+      <small>0{i+1} / 04</small><h3>{title}</h3><p>{copy}</p>
+    </li>)}</ol>
+  </div></section>
+}
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      itemsRef.current.forEach((item, i) => {
-        if (!item) return;
-        gsap.from(item, {
-          x: i % 2 === 0 ? -60 : 60,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        });
-      });
-    }, sectionRef);
+const questions = [
+  ['What does ZOVAC do?', 'ZOVAC builds websites, automates repeated tasks and creates software for use inside a business. Examples include sending follow-up reminders, tracking customer orders and putting reports in one place. Video production is planned and is not available yet.'],
+  ['What can ZOVAC automate for a small business?', 'ZOVAC can help automate repeated tasks such as follow-up reminders, request routing, regular reports and moving records between tools. The first step is checking your current process, the available tool connections and which decisions need a person’s approval.'],
+  ['Is ZOVAC a good fit for my business?', 'If you can point to recurring work that wastes time, a gap in your existing software or a website that confuses buyers, we can help you explore a fix. If a simple change to an existing tool solves it, start there.'],
+  ['Can I work with ZOVAC on a low budget?', 'Yes. ZOVAC accepts small-budget projects. We can begin with one automated task, one useful software feature or a simple website. Share your budget and main problem so we can agree on a first version. More features can be added when the first version works and demand grows.'],
+  ['Do I need automation or custom software?', 'Choose automation when your tools work well but people keep copying information between them. Consider custom software when the team needs a shared place to see records, make decisions or track work.'],
+  ['Can I keep my current tools?', 'ZOVAC can often keep your current tools and connect them. We’ll check whether those tools allow the connections or data exports your project needs before recommending a change.'],
+  ['How much will it cost and how long will it take?', 'The estimate depends on the features, integrations, content and testing involved. Send a sample workflow or your website address, your budget range and any deadline so we can scope the first release.'],
+  ['What if I don’t know what to ask for?', 'Select “Not Sure” in the enquiry form. Describe the last time the problem happened, who was involved and what you wanted to happen instead.'],
+  ['Can I book video production now?', 'Media production is coming soon. Choose it on the form to request a launch update.'],
+]
 
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section id="process" ref={sectionRef} className="relative bg-black py-24 md:py-32 lg:py-40 px-6 lg:px-10">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-16 md:mb-24">
-          <span className="font-body text-xs uppercase tracking-[0.15em] text-[#E53935] mb-4 block">
-            How We Work
-          </span>
-          <h2 className="font-display font-medium text-white text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-tight max-w-3xl">
-            From problem to operational freedom
-          </h2>
-        </div>
-
-        <div className="relative">
-          {/* Vertical line */}
-          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-[#E53935]/30 hidden md:block" />
-
-          <div className="space-y-12 md:space-y-0">
-            {steps.map((step, i) => {
-              const Icon = step.icon;
-              const isLeft = i % 2 === 0;
-              return (
-                <div
-                  key={step.number}
-                  ref={(el) => { if (el) itemsRef.current[i] = el; }}
-                  className={`relative md:grid md:grid-cols-2 md:gap-16 lg:gap-24 ${
-                    i > 0 ? 'md:mt-16' : ''
-                  }`}
-                >
-                  {/* Content */}
-                  <div className={`${isLeft ? 'md:text-right md:pr-8' : 'md:col-start-2 md:pl-8'}`}>
-                    <div className={`flex items-center gap-4 mb-4 ${isLeft ? 'md:flex-row-reverse' : ''}`}>
-                      <span className="font-display font-bold text-[#E53935] text-5xl md:text-6xl opacity-80">
-                        {step.number}
-                      </span>
-                      <div className="w-10 h-10 rounded-full bg-[#E53935] flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-white" />
-                      </div>
-                    </div>
-                    <h3 className="font-display font-medium text-white text-xl md:text-2xl mb-3">
-                      {step.title}
-                    </h3>
-                    <p className="font-body text-white/60 text-sm md:text-base leading-relaxed max-w-md">
-                      {step.description}
-                    </p>
-                  </div>
-
-                  {/* Dot on timeline */}
-                  <div className="hidden md:block absolute left-1/2 top-6 -translate-x-1/2">
-                    <div className="w-4 h-4 rounded-full bg-[#E53935] border-4 border-black" />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Stat highlight with animated numbers */}
-        <div className="mt-24 md:mt-32 border-t border-white/10 pt-12 md:pt-16">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-            <div className="text-center md:text-left">
-              <span className="font-display font-bold text-[#E53935] text-5xl md:text-6xl block mb-2">
-                <AnimatedNumber target={30} suffix="%" />
-              </span>
-              <p className="font-body text-white/60 text-sm">
-                Average operational cost reduction through automation (Deloitte study)
-              </p>
-            </div>
-            <div className="text-center md:text-left">
-              <span className="font-display font-bold text-[#E53935] text-5xl md:text-6xl block mb-2">
-                <AnimatedNumber target={29} suffix="%" />
-              </span>
-              <p className="font-body text-white/60 text-sm">
-                Resource savings achieved for clients through intelligent system design
-              </p>
-            </div>
-            <div className="text-center md:text-left">
-              <span className="font-display font-bold text-[#E53935] text-5xl md:text-6xl block mb-2">
-                <AnimatedNumber target={100} suffix="+" />
-              </span>
-              <p className="font-body text-white/60 text-sm">
-                Hours saved per month for clients through workflow automation
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+export function Questions() {
+  return <section id="faq" className="guide paper"><div className="frame split">
+    <div><small>Frequently asked questions</small><h2>Before you get in touch<span>.</span></h2><a className="pill" href="#contact">Ask a question ↗</a></div>
+    <div>{questions.map(([q,a],i)=><details key={q} open={i===0}><summary><span><BrandText text={q} /></span></summary><p><BrandText text={a} /></p></details>)}</div>
+    <script type="application/ld+json">{JSON.stringify({
+      '@context':'https://schema.org', '@type':'FAQPage',
+      mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
+    })}</script>
+  </div></section>
 }

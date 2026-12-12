@@ -2,7 +2,19 @@
 
 ## Set up the Zovac contact form
 
-The website sends enquiries to Google Apps Script. The script emails the name, email address, company, selected services, message, and submission time to `zovac.ai@gmail.com`. Name and email are required. Company, service interests, and message are optional. Each service page links to the homepage contact form with that service preselected; visitors can choose several services before sending.
+The website sends enquiries to Google Apps Script. The script saves each accepted enquiry in Google Sheets, then emails the name, email address, company, selected services, message, and submission time to `zovac.ai@gmail.com`. Name and email are required. Company, service interests, and message are optional. Each service page links to the homepage contact form with that service preselected; visitors can choose several services before sending.
+
+### Contact sheet and filtering
+
+Run **setupContactSheet** once in the Apps Script editor after saving the updated Code.gs. Authorize Sheets access. The function uses a sheet bound to the project if available, otherwise creates a workbook called ZOVAC Website Enquiries. Its URL appears in the execution log. It stores the workbook ID in the CONTACT_SHEET_ID script property and uses a dedicated Website enquiries tab. To use an existing workbook in a standalone project, set that property to the workbook ID first.
+
+Rows include time, name, email, company, selected services, message, submitted page path, referrer hostname, submission ID and email status. This records form submissions, not anonymous visitor identities. Page paths omit query strings and referrers include hostnames only.
+
+Submissions from swayamswarupbiswal@gmail.com, infonyxfire@gmail.com and pknssb@gmail.com are rejected. Whole words test, testing or trial in the name, company or message also reject a submission. This rule can reject a genuine enquiry containing those words, so review the filter if that becomes a concern. Rejected entries produce no sheet row or notification.
+
+A sheet failure returns an error to the website. An email failure leaves the enquiry saved with failed in the Email status column. Repeated requests with the same submission ID reuse the existing row. Cell values starting with spreadsheet formula characters are escaped.
+
+After updating the script, publish a new version under the existing deployment URL. Website changes alone cannot update the remote Apps Script deployment.
 
 ### 1. Add the Apps Script code and test the email
 

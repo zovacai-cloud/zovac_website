@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [isHovering, setIsHovering] = useState(false);
-  const [isTouch] = useState(() => 'ontouchstart' in window || navigator.maxTouchPoints > 0);
+  const [isTouch] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
 
   useEffect(() => {
     if (isTouch) return;

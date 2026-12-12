@@ -15,12 +15,69 @@ function doPost(e) {
     return contactResponse_({ ok: false, code: 'invalid' });
   }
 
+  if (isTestContact_(contact)) return contactResponse_({ ok: false, code: 'test_entry' });
+  let record;
+  try {
+    record = saveContact_(contact);
+  } catch (error) {
+    console.error('Sheet save failed: %s', error.name);
+    return contactResponse_({ ok: false, code: 'save_failed' });
+  }
+  if (record.notified) return contactResponse_({ ok: true });
   try {
     sendContactEmail_(contact);
-    return contactResponse_({ ok: true });
+    record.sheet.getRange(record.row, 10).setValue('sent');
   } catch (error) {
-    console.error('Contact notification failed: %s', error.name);
-    return contactResponse_({ ok: false, code: 'send_failed' });
+    console.error('Contact saved; email failed: %s', error.name);
+    record.sheet.getRange(record.row, 10).setValue('failed');
+  }
+  return contactResponse_({ ok: true });
+}
+
+function isTestContact_(contact) {
+  const excluded = ['swayamswarupbiswal@gmail.com', 'infonyxfire@gmail.com', 'pknssb@gmail.com'];
+  return excluded.includes(contact.email.toLowerCase()) ||
+    /\b(test|testing|trial)\b/i.test([contact.name, contact.company, contact.message].join(' '));
+}
+
+// Run once in the editor. Reuses the bound sheet or creates a dedicated workbook.
+function setupContactSheet() {
+  const props = PropertiesService.getScriptProperties();
+  const existing = props.getProperty('CONTACT_SHEET_ID');
+  const book = existing ? SpreadsheetApp.openById(existing) :
+    (SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('ZOVAC Website Enquiries'));
+  props.setProperty('CONTACT_SHEET_ID', book.getId());
+  const sheet = book.getSheetByName('Website enquiries') || book.insertSheet('Website enquiries');
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Received UTC', 'Name', 'Email', 'Company', 'Services', 'Message', 'Page', 'Referrer host', 'Submission ID', 'Email status']);
+    sheet.setFrozenRows(1);
+  }
+  console.log(book.getUrl());
+  return sheet;
+}
+
+function sheetText_(value) {
+  return /^[=+@-]/.test(value) ? "'" + value : value;
+}
+
+function saveContact_(contact) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = setupContactSheet();
+    if (contact.submissionId && sheet.getLastRow() > 1) {
+      const match = sheet.getRange(2, 9, sheet.getLastRow() - 1, 1)
+        .createTextFinder(contact.submissionId).matchEntireCell(true).findNext();
+      if (match) return { sheet, row: match.getRow(), notified: sheet.getRange(match.getRow(), 10).getValue() === 'sent' };
+    }
+    sheet.appendRow([new Date().toISOString(), ...[
+      contact.name, contact.email, contact.company, contact.services.join(', '),
+      contact.message, contact.page, contact.referrer, contact.submissionId
+    ].map(sheetText_), 'pending']);
+    SpreadsheetApp.flush();
+    return { sheet, row: sheet.getLastRow(), notified: false };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -30,6 +87,9 @@ function parseContact_(body) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid data');
 
   const contact = {
+    submissionId: contactField_(data.submissionId, 80, false),
+    page: contactField_(data.page, 250, false),
+    referrer: contactField_(data.referrer, 250, false),
     name: contactField_(data.name, 120, true),
     email: contactField_(data.email, 254, true),
     company: contactField_(data.company, 160, false),
