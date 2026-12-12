@@ -59,6 +59,7 @@ export default function Contact() {
       email: formData.email.trim(),
       company: formData.company.trim(),
       services: selectedServices,
+      service: selectedServices.join(', '),
       message: formData.message.trim(),
     };
     if (!submission.name) {
@@ -93,7 +94,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative py-24 md:py-32 lg:py-40 px-6 lg:px-10 overflow-hidden">
+    <section className="relative py-20 md:py-32 lg:py-40 px-6 lg:px-10 overflow-hidden">
       {/* Animated fluid background orbs */}
       <div className="absolute inset-0 bg-black" />
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
@@ -123,7 +124,7 @@ export default function Contact() {
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
           {/* Left Column */}
-          <div>
+          <div className="order-2 lg:order-1">
             <h2 className="font-display font-medium text-white text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-tight mb-6">
               Scale Faster.
             </h2>
@@ -182,7 +183,9 @@ export default function Contact() {
           </div>
 
           {/* Right Column - Form */}
-          <div>
+          <div id="contact" className="order-1 lg:order-2 scroll-mt-24">
+            <h2 className="lg:hidden font-display font-medium text-white text-4xl tracking-[-0.03em] leading-tight mb-4">Tell us about your project.</h2>
+            <p className="lg:hidden font-body text-white/60 text-base leading-relaxed mb-8">Choose the services you need and tell us what you want to accomplish.</p>
             {submitted ? (
               <div role="status" className="flex flex-col items-center justify-center h-full text-center">
                 <CheckCircle className="w-16 h-16 text-[#E53935] mb-4 animate-bounce" />

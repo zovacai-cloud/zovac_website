@@ -21,7 +21,7 @@ Copy the **Web app URL** ending in `/exec`. The editor-only `/dev` URL requires 
 
 ### 3. Connect the website and send a test enquiry
 
-1. In this project folder, create `.env.local` beside `package.json`. You can copy `.env.example` to create it. Add the following line and replace the example URL with the one you copied.
+1. The public Apps Script `/exec` endpoint is set in `.env.production` so Netlify builds can include it. For a different local endpoint, create `.env.local` beside `package.json` and set the following value. Local configuration overrides the production value during local builds.
 
    ```dotenv
    VITE_CONTACT_SCRIPT_URL="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"
@@ -29,7 +29,7 @@ Copy the **Web app URL** ending in `/exec`. The editor-only `/dev` URL requires 
 
 2. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000). Restart Vite if it was already running when you added the setting.
 3. Open a service page, choose its contact CTA, and confirm that its service is preselected in the homepage form. Select a second service, then fill in the form using another email address you control. After the site shows **Message Sent!**, open the notification in the receiving inbox and verify both services and the other submitted details. Click **Reply to enquiry** and check that your test email address appears in **To**. The button opens your configured mail app. You can also click Gmail's built-in **Reply** and it will use the same address.
-4. When you are ready to update the live site, set `VITE_CONTACT_SCRIPT_URL` in the environment that runs the website build and rebuild. If you upload the site files yourself, run `npm run build` with `.env.local` in place and upload the new `dist` folder.
+4. When you are ready to update the live site, deploy a fresh build from this folder. If you upload the site files yourself, run `npm run build` and upload the new `dist` folder. If you change the Apps Script deployment URL, update `.env.production` and rebuild. A Netlify environment variable named `VITE_CONTACT_SCRIPT_URL`, if set, may override the file value; keep it aligned with the active `/exec` deployment.
 
 If the form shows that it couldn't confirm the send, check **Executions** in Apps Script. If the `doPost` call appears, open it for details and check the receiving inbox before retrying. If there's no execution, check the `/exec` URL and the deployment's access setting. For authorization errors, run the editor test again using the account that owns the deployment.
 
