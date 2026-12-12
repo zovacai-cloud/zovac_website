@@ -1,37 +1,49 @@
-import { useState, useRef, useEffect } from 'react';
-import { Mail, MapPin, Send, CheckCircle, ChevronDown } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Mail, MapPin, Send, CheckCircle } from 'lucide-react';
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwG2D8uKsWPoQ37Z8Z-WPt4q7l6xh46yMWieGB0qdgGuMYPovrKi2Apoebzv4RQ/exec';
+const GOOGLE_SCRIPT_URL = import.meta.env.VITE_CONTACT_SCRIPT_URL?.trim();
+const isContactConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(GOOGLE_SCRIPT_URL ?? '');
 
 const servicesList = [
-  'System Architecture & Designing',
-  'Custom Software Development',
-  'Workspace Automations',
+  'Workflow automation',
+  'Custom software & web development',
+  'Website development',
+  'ZOVAC Media Production (coming soon)',
   'Not Sure — Need Consultation',
 ];
 
-interface ContactProps {
-  selectedService?: string;
-}
+const serviceFromPage: Record<string, string> = {
+  'workflow-automation': servicesList[0],
+  'software-web-development': servicesList[1],
+  'website-development': servicesList[2],
+  'media-production': servicesList[3],
+};
 
-export default function Contact({ selectedService }: ContactProps) {
+export default function Contact() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     company: '',
-    service: '',
     message: '',
   });
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showServices, setShowServices] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
+  const [submitError, setSubmitError] = useState('');
   useEffect(() => {
-    if (selectedService) {
-      setFormData((prev) => ({ ...prev, service: selectedService }));
+    const service = new URLSearchParams(window.location.search).get('service');
+    const selected = service && serviceFromPage[service];
+    if (selected) setSelectedServices([selected]);
+    if (window.location.hash === '#contact') {
+      requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
     }
-  }, [selectedService]);
+  }, []);
+
+  const toggleService = (service: string) => {
+    setSelectedServices((current) => current.includes(service)
+      ? current.filter((item) => item !== service)
+      : [...current, service]);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -39,34 +51,46 @@ export default function Contact({ selectedService }: ContactProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading || !isContactConfigured) return;
+
+    setSubmitError('');
+    const submission = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      company: formData.company.trim(),
+      services: selectedServices,
+      message: formData.message.trim(),
+    };
+    if (!submission.name) {
+      setSubmitError('Please enter your name.');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
+      const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
-        mode: 'no-cors',  // required to avoid CORS issues
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        // A plain-text body lets the browser send this cross-origin POST without preflight.
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(submission),
+        credentials: 'omit',
+        signal: AbortSignal.timeout(30000),
       });
-      // no-cors means we won't get a response back, so just assume success
-      setSubmitted(true);
-    } catch (error) {
-      alert('Something went wrong. Please try again.');
+      if (!response.ok) throw new Error('Unexpected Apps Script response');
+      const result = await response.json();
+      if (result?.ok === true) {
+        setSubmitted(true);
+      } else if (result?.code === 'invalid') {
+        setSubmitError('Please check that your name and email address are entered correctly.');
+      } else {
+        throw new Error('Apps Script did not confirm the send');
+      }
+    } catch {
+      setSubmitError('We couldn’t confirm that your message was sent. Please try again or email us directly.');
     } finally {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowServices(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
   return (
     <section id="contact" className="relative py-24 md:py-32 lg:py-40 px-6 lg:px-10 overflow-hidden">
@@ -160,7 +184,7 @@ export default function Contact({ selectedService }: ContactProps) {
           {/* Right Column - Form */}
           <div>
             {submitted ? (
-              <div className="flex flex-col items-center justify-center h-full text-center">
+              <div role="status" className="flex flex-col items-center justify-center h-full text-center">
                 <CheckCircle className="w-16 h-16 text-[#E53935] mb-4 animate-bounce" />
                 <h3 className="font-display font-medium text-white text-2xl mb-2">Message Sent!</h3>
                 <p className="font-body text-white/60 text-sm">We'll get back to you within 24 hours.</p>
@@ -176,6 +200,7 @@ export default function Contact({ selectedService }: ContactProps) {
                     type="text"
                     name="name"
                     required
+                    maxLength={120}
                     disabled={isLoading}
                     value={formData.name}
                     onChange={handleChange}
@@ -190,6 +215,7 @@ export default function Contact({ selectedService }: ContactProps) {
                     type="email"
                     name="email"
                     required
+                    maxLength={254}
                     disabled={isLoading}
                     value={formData.email}
                     onChange={handleChange}
@@ -203,6 +229,7 @@ export default function Contact({ selectedService }: ContactProps) {
                   <input
                     type="text"
                     name="company"
+                    maxLength={160}
                     disabled={isLoading}
                     value={formData.company}
                     onChange={handleChange}
@@ -211,51 +238,24 @@ export default function Contact({ selectedService }: ContactProps) {
                   />
                 </div>
 
-                <div className="relative" ref={dropdownRef}>
-                  <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2">Service Interest</label>
-                  <input type="hidden" name="service" value={formData.service} />
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => setShowServices(!showServices)}
-                    className="w-full bg-transparent border-b border-white/15 text-white font-body text-base py-3 px-3 focus:outline-none focus:border-[#E53935] focus:bg-white/[0.02] focus:shadow-[0_8px_32px_-4px_rgba(229,57,53,0.12)] transition-all duration-300 text-left flex items-center justify-between rounded-t-lg hover:bg-white/[0.01]"
-                  >
-                    <span className={formData.service ? 'text-white' : 'text-white/20'}>
-                      {formData.service || 'Select a service'}
-                    </span>
-                    <ChevronDown className={`w-4 h-4 text-white/30 transition-transform ${showServices ? 'rotate-180' : ''}`} />
-                  </button>
-                  {showServices && (
-                    <div
-                      className="absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto z-50 rounded-lg"
-                      style={{
-                        background: 'rgba(10,10,10,0.95)',
-                        backdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255,255,255,0.1)',
-                      }}
-                    >
-                      {servicesList.map((service) => (
-                        <button
-                          key={service}
-                          type="button"
-                          onClick={() => {
-                            setFormData((prev) => ({ ...prev, service }));
-                            setShowServices(false);
-                          }}
-                          className="w-full text-left px-4 py-2.5 font-body text-sm text-white/60 hover:text-white hover:bg-[#E53935]/20 transition-colors"
-                        >
-                          {service}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <fieldset disabled={isLoading} className="border-0 p-0 m-0">
+                  <legend className="font-body text-white/40 text-xs uppercase tracking-[0.1em] mb-2">Services of interest <span className="normal-case tracking-normal">(choose any)</span></legend>
+                  <div className="grid gap-2">
+                    {servicesList.map((service) => (
+                      <label key={service} className={`flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors ${selectedServices.includes(service) ? 'border-[#E53935] bg-[#E53935]/10 text-white' : 'border-white/15 text-white/65 hover:border-white/35'}`}>
+                        <input type="checkbox" name="services" value={service} checked={selectedServices.includes(service)} onChange={() => toggleService(service)} className="accent-[#E53935] w-4 h-4 shrink-0" />
+                        <span className="font-body text-sm">{service}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
                 <div>
                   <label className="font-body text-white/40 text-xs uppercase tracking-[0.1em] block mb-2">Message</label>
                   <textarea
                     name="message"
                     rows={4}
+                    maxLength={5000}
                     disabled={isLoading}
                     value={formData.message}
                     onChange={handleChange}
@@ -264,9 +264,15 @@ export default function Contact({ selectedService }: ContactProps) {
                   />
                 </div>
 
+                {submitError && <p role="alert" className="font-body text-sm text-red-300">{submitError} <a className="underline" href={`mailto:zovac.ai@gmail.com?subject=${encodeURIComponent('ZOVAC project enquiry')}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company}\nServices: ${selectedServices.join(', ')}\n\n${formData.message}`)}`}>Send by email instead</a>.</p>}
+                {!isContactConfigured && (
+                  <p className="font-body text-sm text-white/70">
+                    The contact form is currently unavailable. Please <a className="underline" href="mailto:zovac.ai@gmail.com">email us directly</a>.
+                  </p>
+                )}
                 <button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || !isContactConfigured}
                   className="group flex items-center gap-3 font-body text-sm font-medium uppercase tracking-[0.1em] px-8 py-4 transition-all duration-300 disabled:opacity-60"
                   style={{
                     background: 'rgba(229, 57, 53, 0.9)',

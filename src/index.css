@@ -115,6 +115,20 @@
 }
 
 /* Selection */
+ .service-pages .service-glow {
+  position: absolute;
+  width: 55%;
+  height: 65%;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: .44;
+ }
+ .service-glow-red { left: -18%; top: 16%; background: radial-gradient(ellipse, #a51d1d 0%, transparent 66%); }
+ .service-glow-violet { right: -17%; bottom: 1%; background: radial-gradient(ellipse, #372c9b 0%, transparent 66%); }
+ .service-tile { background: linear-gradient(145deg, #201112f2, #0b0b0eee 65%, #0a0a0a); box-shadow: 0 28px 80px #4b0c0c24; }
+ .service-tile:nth-child(2), .service-tile:nth-child(3) { background: linear-gradient(145deg, #17131ff2, #0b0b0eee 65%, #0a0a0a); box-shadow: 0 28px 80px #25135936; }
+ .service-tile:nth-child(4) { background: linear-gradient(145deg, #201112f2, #0b0b0eee 65%, #0a0a0a); }
+ @media (max-width: 767px) { .service-pages .service-glow { width: 120%; height: 40%; } }
 ::selection {
   background: #E53935;
   color: #fff;

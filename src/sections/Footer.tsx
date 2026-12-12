@@ -1,10 +1,6 @@
 import { Linkedin, Twitter, Instagram } from 'lucide-react';
 
-interface FooterProps {
-  onSelectServiceCard: (index: number) => void;
-}
-
-export default function Footer({ onSelectServiceCard }: FooterProps) {
+export default function Footer() {
   return (
     <footer className="bg-black border-t border-white/10 py-12 md:py-16 px-6 lg:px-10">
       <div className="max-w-6xl mx-auto">
@@ -23,16 +19,12 @@ export default function Footer({ onSelectServiceCard }: FooterProps) {
           <div>
             <h4 className="font-display font-medium text-white text-sm uppercase tracking-[0.1em] mb-4">Services</h4>
             <ul className="space-y-2">
-              {['System Architecture', 'Custom Software', 'Workspace Automations'].map((s, i) => (
-                <li key={s}>
-                  <button
-                    onClick={() => onSelectServiceCard(i)}
-                    className="font-body text-white/50 text-sm hover:text-[#E53935] transition-colors text-left focus:outline-none"
-                  >
-                    {s}
-                  </button>
-                </li>
-              ))}
+              {[
+                ['Workflow automation', '/workflow-automation/'],
+                ['Custom software & web development', '/software-web-development/'],
+                ['Website development', '/website-development/'],
+                ['Media production · coming soon', '/media-production/'],
+              ].map(([label, href]) => <li key={href}><a href={href} className="font-body text-white/50 text-sm hover:text-[#E53935] transition-colors">{label}</a></li>)}
             </ul>
           </div>
 

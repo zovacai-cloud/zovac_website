@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zovac.netlify.app/sitemap.xml

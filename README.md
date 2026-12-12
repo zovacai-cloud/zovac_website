@@ -1,5 +1,40 @@
 # React + TypeScript + Vite
 
+## Set up the Zovac contact form
+
+The website sends enquiries to Google Apps Script. The script emails the name, email address, company, selected services, message, and submission time to `zovac.ai@gmail.com`. Name and email are required. Company, service interests, and message are optional. Each service page links to the homepage contact form with that service preselected; visitors can choose several services before sending.
+
+### 1. Add the Apps Script code and test the email
+
+1. Sign in to [Google Apps Script](https://script.google.com/) with the Google account that will send the notifications. Use `zovac.ai@gmail.com` if you want that account to send them.
+2. If you own the Apps Script project already used by the website contact form, open it. Otherwise, click **New project** and name it `Zovac Contact Form`. The contact form and Zovac Studio used separate projects.
+3. Open [Code.gs](apps-script/Code.gs) in this repository and copy its contents into the project's `Code.gs` file. In an existing project, replace the old contact handler and keep any unrelated project functions. Keep one `doPost` function. Change `CONTACT_INBOX` at the top if notifications should go to a different address. Click **Save**.
+4. In the function dropdown at the top, choose **sendTestContactEmail** and click **Run**. When Google asks, click **Review permissions**, select the sending account, and allow the email permission. Check the inbox for **Zovac website enquiry from Test Visitor**. This editor test works before deployment and uses `visitor@example.com` as its sample reply address.
+
+### 2. Make the script available to the website
+
+If you have an existing contact web app, use **Deploy → Manage deployments**, select it, click the pencil icon, choose **New version**, and click **Deploy**. This publishes the new code under the same URL.
+
+For a new project, use **Deploy → New deployment → Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then click **Deploy**. This allows visitors to submit without signing in to Google. If your Google Workspace account does not offer **Anyone**, use an account that allows public web apps.
+
+Copy the **Web app URL** ending in `/exec`. The editor-only `/dev` URL requires access to the script project. The public website needs the `/exec` deployment to send enquiries. [Google's web app setup](https://developers.google.com/apps-script/guides/web) · [Updating an existing deployment](https://developers.google.com/apps-script/concepts/deployments)
+
+### 3. Connect the website and send a test enquiry
+
+1. In this project folder, create `.env.local` beside `package.json`. You can copy `.env.example` to create it. Add the following line and replace the example URL with the one you copied.
+
+   ```dotenv
+   VITE_CONTACT_SCRIPT_URL="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"
+   ```
+
+2. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000). Restart Vite if it was already running when you added the setting.
+3. Open a service page, choose its contact CTA, and confirm that its service is preselected in the homepage form. Select a second service, then fill in the form using another email address you control. After the site shows **Message Sent!**, open the notification in the receiving inbox and verify both services and the other submitted details. Click **Reply to enquiry** and check that your test email address appears in **To**. The button opens your configured mail app. You can also click Gmail's built-in **Reply** and it will use the same address.
+4. When you are ready to update the live site, set `VITE_CONTACT_SCRIPT_URL` in the environment that runs the website build and rebuild. If you upload the site files yourself, run `npm run build` with `.env.local` in place and upload the new `dist` folder.
+
+If the form shows that it couldn't confirm the send, check **Executions** in Apps Script. If the `doPost` call appears, open it for details and check the receiving inbox before retrying. If there's no execution, check the `/exec` URL and the deployment's access setting. For authorization errors, run the editor test again using the account that owns the deployment.
+
+## About this project
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

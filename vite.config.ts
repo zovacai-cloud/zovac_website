@@ -7,6 +7,17 @@ import { inspectAttr } from 'kimi-plugin-inspect-react'
 export default defineConfig({
   base: './',
   plugins: [inspectAttr(), react()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        workflowAutomation: path.resolve(__dirname, 'workflow-automation/index.html'),
+        softwareWebDevelopment: path.resolve(__dirname, 'software-web-development/index.html'),
+        websiteDevelopment: path.resolve(__dirname, 'website-development/index.html'),
+        mediaProduction: path.resolve(__dirname, 'media-production/index.html'),
+      },
+    },
+  },
   server: {
     port: 3000,
   },
