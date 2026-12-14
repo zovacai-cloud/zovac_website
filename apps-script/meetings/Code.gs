@@ -143,7 +143,7 @@ function busy_(from, to, ownEvent) {
 function available_(all, b) {
   var slots = candidateSlots_();
   if (!slots.length) return [];
-  var busy = busy_(new Date(new Date(slots[0]).getTime()-86400000).toISOString(), new Date(new Date(slots[slots.length-1]).getTime()+86400000).toISOString(), b && (b.eventId || b.id.replace(/-/g,''))); 
+  var busy = busy_(new Date(new Date(slots[0]).getTime()-86400000).toISOString(), new Date(new Date(slots[slots.length-1]).getTime()+86400000).toISOString(), b && (b.eventId || b.id.replace(/-/g,'')));
   all.forEach(function(x) {
     if ((!b || x.id !== b.id) && active_(x)) busy.push([new Date(x.requested).getTime(), new Date(end_(x.requested)).getTime()]);
   });
