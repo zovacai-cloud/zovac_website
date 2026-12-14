@@ -10,6 +10,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
+        automationGuide: path.resolve(__dirname, 'guides/what-should-a-small-team-automate-first/index.html'),
+        meeting: path.resolve(__dirname, 'meeting/index.html'),
         main: path.resolve(__dirname, 'index.html'),
         workflowAutomation: path.resolve(__dirname, 'workflow-automation/index.html'),
         softwareWebDevelopment: path.resolve(__dirname, 'software-web-development/index.html'),

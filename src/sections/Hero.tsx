@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 
 export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -11,7 +10,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="hero" className="relative w-full h-screen overflow-hidden bg-black">
+    <section id="hero" className="relative w-full min-h-screen overflow-hidden bg-black">
       {/* Video Background */}
       <video
         ref={videoRef}
@@ -27,25 +26,14 @@ export default function Hero() {
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/80" />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center h-full px-6">
-        {/* Signal Red Pill */}
-        <div
-          ref={pillRef}
-          className="group relative bg-[#E53935] px-8 md:px-16 lg:px-24 py-6 md:py-10 rounded-full cursor-default transition-transform duration-500 hover:scale-105 hover:shadow-[0_0_60px_rgba(229,57,53,0.4)]"
-        >
-          <h1 className="font-display font-medium text-white text-[8vw] md:text-[7vw] lg:text-[6vw] leading-[1.05] tracking-[-0.05em] text-center whitespace-nowrap">
-            Operational Systems
-          </h1>
-        </div>
-
-        {/* Below the pill */}
-        <h2 className="font-display font-medium text-white text-[10vw] md:text-[8vw] lg:text-[6vw] leading-[1.05] tracking-[-0.04em] mt-4 md:mt-6 text-center">
-          Reimagined.
-        </h2>
-
-        <p className="font-body text-white/60 text-sm md:text-base lg:text-lg max-w-xl text-center mt-6 md:mt-8 leading-relaxed">
-          We don't just sell software. We understand your core challenges, then build
-          systems that give you operational freedom.
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pt-28 pb-24">
+        <p className="font-body text-white/70 text-xs md:text-sm text-center mb-6 max-w-2xl">For SMEs, startups and small teams inside larger organisations.</p>
+        <h1 className="font-display font-medium text-white text-[clamp(2.6rem,6.4vw,6.5rem)] leading-[1.06] tracking-[-0.045em] text-center max-w-6xl">
+          <span className="inline-block bg-[#E53935] px-7 md:px-14 py-4 md:py-6 rounded-full mb-3">Automate daily work.</span><br />
+          Solve internal challenges.
+        </h1>
+        <p className="font-body text-white/70 text-sm md:text-lg max-w-2xl text-center mt-7 leading-relaxed">
+          We build tailored systems, AI agents and software that help your team get work done. We also build websites for SMEs.
         </p>
       </div>
 

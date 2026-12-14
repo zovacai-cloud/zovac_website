@@ -118,3 +118,19 @@ export default defineConfig([
   },
 ])
 ```
+
+## Meeting requests and content update
+
+The separate approval-based meeting backend is in [apps-script/meetings](apps-script/meetings/README.md). It connects **directly to Apps Script**, with no Netlify Functions or server secret. Deploy it from the ZOVAC Google account, use the committed public `defaultMeetingScriptUrl` in `src/lib/meeting-calendar.ts` (or override it with `VITE_MEETING_SCRIPT_URL`), rebuild and publish `dist` on your static host. The website requires a readable saved-request acknowledgement and never treats an opaque/blocked response as success. Google service quotas and static-host usage limits still apply.
+
+New booking starts directly in the homepage **process section**: “Book a conversation” opens the inline calendar, available times and form. Private approval/reschedule links open `/meeting/` with the same component and brand. Availability has a short anonymous-only cache; mutations validate live conflicts. Unsent email remains queued across daily mail-quota exhaustion, and `meetingHealth` provides an editor-only operational summary. The existing contact form stays separate.
+
+Homepage order: hero → services → case studies → budget → process (with inline booking) → founder → FAQ → contact. The hero leads with “Automate daily work. Solve internal challenges.” There is no hero booking prompt or extra food-compliance proof section. Websites are a secondary offer. Media production remains visible in the services, navigation links and sitemap, marked coming soon; it is excluded from the contact form and its dedicated page has no contact or booking CTA.
+
+The order-tracking case study uses the supplied outcomes: more than 80% fewer complaints and 25% more repeat customers, explicitly described as business-reported. Exact measurement periods, before/after audit hours for an equivalent product list and an approved client quotation still need to come from the clients; none were invented.
+
+A practical guide at `/guides/what-should-a-small-team-automate-first/` answers a buyer question, links to relevant services and explains measurement and exceptions. Homepage FAQ markup is generated from the same visible questions. Service pages use descriptive headings. The homepage is prerendered so its content and links are available without JavaScript. Sitemap includes the guide and active services.
+
+The content follows [Google's AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide): clear, useful information and ordinary search fundamentals. Structured data describes visible content; it does not promise rankings or AI recommendations. Off-site review generation, client quotations and Google Business Profile changes have not been configured.
+
+Validation: `npm run build`, `node scripts/test-meetings.mjs`, `node scripts/test-meeting-api.mjs`, `node scripts/test-site-revision.mjs`, and ESLint on the changed application files. Repository-wide lint currently has pre-existing errors in the unused UI component library.

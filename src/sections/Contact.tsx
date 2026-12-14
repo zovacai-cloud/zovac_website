@@ -10,7 +10,6 @@ const servicesList = [
   'Workflow automation',
   'Custom software & web development',
   'Website development',
-  'ZOVAC Media Production (coming soon)',
   'Not Sure — Need Consultation',
 ];
 
@@ -18,7 +17,6 @@ const serviceFromPage: Record<string, string> = {
   'workflow-automation': servicesList[0],
   'software-web-development': servicesList[1],
   'website-development': servicesList[2],
-  'media-production': servicesList[3],
 };
 
 export default function Contact() {
@@ -92,6 +90,12 @@ export default function Contact() {
         setSubmitted(true);
       } else if (result?.code === 'test_entry') {
         setSubmitError('This entry was identified as a test and was not saved.');
+      } else if (result?.code === 'save_failed') {
+        console.error('ZOVAC contact endpoint returned save_failed');
+        setSubmitError('We couldn’t save your enquiry. Please contact us by email or WhatsApp.');
+      } else if (result?.code === 'send_failed') {
+        console.error('ZOVAC contact endpoint returned send_failed');
+        setSubmitError('We couldn’t deliver your enquiry. Please contact us by email or WhatsApp.');
       } else if (result?.code === 'invalid') {
         setSubmitError('Please check that your name and email address are entered correctly.');
       } else {

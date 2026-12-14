@@ -20,7 +20,7 @@ function doPost(e) {
   try {
     record = saveContact_(contact);
   } catch (error) {
-    console.error('Sheet save failed: %s', error.name);
+    console.error('Sheet save failed: %s', error && error.stack ? error.stack : String(error));
     return contactResponse_({ ok: false, code: 'save_failed' });
   }
   if (record.notified) return contactResponse_({ ok: true });

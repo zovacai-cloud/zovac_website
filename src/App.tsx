@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import Lenis from '@studio-freight/lenis';
 import Header from './sections/Header';
 import Hero from './sections/Hero';
-import ServicePages from './sections/ServicePages';
+import ServicePages, { Budget } from './sections/ServicePages';
 import Process, { Questions } from './sections/Process';
 import CaseStudies from './sections/CaseStudies';
 import Founder from './sections/Founder';
@@ -36,8 +36,9 @@ export default function App() {
       <main>
         <Hero />
         <ServicePages />
-        <Process />
         <CaseStudies />
+        <Budget />
+        <Process />
         <Founder />
         <Questions />
         <Contact />

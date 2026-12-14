@@ -22,6 +22,7 @@ export default function Footer() {
             <ul className="space-y-2">
               <li><a className="text-white/70 text-sm" href="#faq">Frequently asked questions</a></li>
               {[
+                ['Practical guide: your first automation', '/guides/what-should-a-small-team-automate-first/'],
                 ['Workflow automation', '/workflow-automation/'],
                 ['Custom software & web development', '/software-web-development/'],
                 ['Website development', '/website-development/'],

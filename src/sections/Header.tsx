@@ -38,7 +38,7 @@ export default function Header() {
             { label: 'SERVICES', id: 'services' },
             { label: 'PROCESS', id: 'process' },
             { label: 'CASE STUDIES', id: 'case-studies' },
-            { label: 'CONTACT', id: 'contact' },
+            { label: 'CONTACT US', id: 'contact' },
           ].map((item) => (
             <button
               key={item.id}
@@ -49,6 +49,7 @@ export default function Header() {
             </button>
           ))}
         </nav>
+        <a href="#contact" className="md:hidden rounded-full bg-[#E53935] text-white px-4 py-2 text-xs">Contact us ↗</a>
 
       </div>
     </header>

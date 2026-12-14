@@ -1,10 +1,9 @@
-import BrandText from '../components/BrandText';
 import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import './guide.css'
 
 const services = [
-  ['Workflow automation', 'We keep chasing updates.', 'Send requests to the right person, send reminders and ask your team to review unusual cases.', 'workflow-automation', 'service-automation', '#66efce'],
+  ['Workflow automation', 'We keep chasing updates.', 'Send requests to the right person, send reminders and use AI agents to handle routine steps, with your team reviewing unusual cases.', 'workflow-automation', 'service-automation', '#66efce'],
   ['Custom software', 'Our work is scattered across tools.', 'Bring client records, approvals and reports together in a web app built around your team.', 'software-web-development', 'geometry-2', '#b6a2ff'],
   ['Website development', 'Visitors leave without asking for a quote.', 'Show buyers what you do, answer their questions and give them a direct way to enquire.', 'website-development', 'service-ai', '#ffad70'],
   ['Media production · Coming soon', 'Our product is hard to explain.', 'Explore our plans for short demos, founder stories and campaign videos.', 'media-production', 'geometry-3', '#ff8eb7'],
@@ -17,17 +16,10 @@ const examples = [
 ]
 
 export default function ServicePages() {
-  const [choice, choose] = useState(0)
   return <div className="guide">
-    <section className="paper"><div className="frame">
-      <small><BrandText text="What is ZOVAC?" /></small>
-      <h2><BrandText text="ZOVAC builds websites, automates daily tasks and makes software for your team" /><span>.</span></h2>
-      <nav aria-label="Project guide">
-        <a href="#services">Find a service ↓</a><a href="#budget">Starting small ↓</a><a href="#faq">Common questions ↓</a>
-      </nav>
-    </div></section>
     <section id="services" className="frame">
-      <small>Services</small><h2>What’s getting in your way?</h2>
+      <small>Services for small teams</small><h2>What’s getting in your way?</h2>
+      <p>Start with the problem you see every day. We’ll work out the simplest useful fix.</p>
       <div className="offers">{services.map(([name, problem, answer, path, image, color]) =>
         <a key={path} href={'/'+path+'/'} style={{color}}>
           <img src={'/images/'+image+'.jpg'} loading="lazy" alt=""/>
@@ -35,6 +27,13 @@ export default function ServicePages() {
           <h3>{problem}</h3><p>{answer}</p>
         </a>)}</div>
     </section>
+
+  </div>
+}
+
+export function Budget() {
+  const [choice, choose] = useState(0)
+  return <div className="guide">
     <section className="mint" id="budget"><div className="frame split">
       <div><small>Budget & scope</small><h2>Can I start with a small budget?</h2>
         <p>Yes. Tell us what you can spend and what you need to change first. We’ll agree on a useful first version and leave extra features for when demand justifies them.</p>

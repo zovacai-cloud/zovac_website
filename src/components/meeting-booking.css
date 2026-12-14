@@ -1,0 +1,58 @@
+/* Shared by the inline process calendar and private meeting management page. */
+.meeting-booking{--mb-red:#e53935;--mb-mint:#88efd4;color:#f7f5f8;font:14px/1.6 Inter,Arial,sans-serif;border:1px solid #ffffff25;border-radius:24px;background:linear-gradient(125deg,#1c1829e8,#10151bee 60%,#10151af5);box-shadow:0 24px 70px #0003;overflow:hidden}
+.meeting-booking :is(h3,h4,h5,p){margin:0;opacity:1}
+.meeting-booking :is(h3,h4,h5){font-family:'Space Grotesk',Arial,sans-serif;font-weight:500;letter-spacing:-.035em;line-height:1.2}
+.meeting-booking button{font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:500;line-height:1.4;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #ffffff26;border-radius:10px;padding:11px 15px;transition:background .18s,border-color .18s,transform .18s;color:#f7f5f8;background:#ffffff04;cursor:pointer}
+.meeting-booking button:hover:not(:disabled){background:#ffffff10;border-color:#ffffff70;color:white}
+.meeting-booking button:disabled{cursor:default;opacity:.3}
+.meeting-booking :is(button,input,textarea,a):focus-visible{outline:2px solid #88efd4;outline-offset:4px}
+.mb-heading{padding:30px 32px;display:flex;gap:24px;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff1c}
+.meeting-booking .mb-eyebrow{display:block;color:#b2a9c6;font:500 10px/1.5 Inter,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin-bottom:10px}
+.meeting-booking h4{font-size:clamp(26px,3vw,36px)}
+.mb-meta{display:flex;gap:16px;flex-wrap:wrap;color:#d2cbd9;font-size:12px;flex-shrink:0}
+.mb-meta span{display:flex;align-items:center;gap:7px}.mb-meta svg{color:#88efd4}
+.mb-layout{display:grid;grid-template-columns:1fr 1fr}
+.mb-calendar{padding:30px 32px;border-right:1px solid #ffffff1c}
+.mb-calendar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:16px}
+.meeting-booking h5{font-size:21px}.mb-calendar-heading>div{display:flex;gap:6px}
+.meeting-booking .mb-month-button{padding:7px;border-radius:50%;width:32px;height:32px}
+.mb-weekdays,.mb-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.mb-weekdays{color:#8d879b;font-size:11px;text-align:center;margin-bottom:10px}
+.mb-weekdays span{padding:6px 0}
+.meeting-booking .mb-days button{position:relative;aspect-ratio:1;padding:0;border-color:transparent;background:none;border-radius:12px;font-size:14px;flex-direction:column;gap:0;color:#dcd5e9}
+.meeting-booking .mb-days button:not(:disabled){background:#ffffff07;border-color:#ffffff13}
+.meeting-booking .mb-days button:disabled{color:#a09aa9;opacity:.3}
+.meeting-booking .mb-days button i{position:absolute;bottom:6px;width:3px;height:3px;border-radius:50%;background:#88efd4;opacity:0}
+.meeting-booking .mb-days button:not(:disabled) i{opacity:1}
+.meeting-booking .mb-days button[aria-pressed=true]{background:#e53935;border-color:#f07570;color:white;box-shadow:0 5px 22px #e5393526}
+.meeting-booking .mb-days button[aria-pressed=true] i{background:white}
+.mb-calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;font-size:11px;color:#a8a2b3}
+.mb-calendar-footer>span{display:flex;align-items:center;gap:7px}.mb-calendar-footer i{width:5px;height:5px;border-radius:50%;background:#88efd4}
+.meeting-booking .mb-refresh{border:0;background:none;padding:6px 0;font-size:11px;color:#d1cadb}
+.meeting-booking .mb-timezone{font-size:11px;color:#8e899b;margin-top:12px}
+.mb-selection{padding:32px;display:flex;flex-direction:column;align-items:flex-start}
+.mb-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:22px;width:100%;max-height:220px;overflow:auto;padding:3px}
+.meeting-booking .mb-times button{white-space:nowrap;font-size:12px;padding:11px 7px;background:#ffffff04;border-color:#ffffff25}
+.meeting-booking .mb-times button[aria-pressed=true]{color:#fff;background:#e5393526;border-color:#e53935}
+.meeting-booking .mb-help{color:#b2aabc;font-size:12px;line-height:1.7;margin-top:24px;max-width:330px}
+.meeting-booking .mb-selected-note{display:flex;align-items:center;gap:8px;color:#88efd4;font-size:12px;margin-top:20px}
+.mb-empty{color:#9a92a8;padding:28px 0;max-width:260px}.meeting-booking .mb-empty p{font-size:13px;margin-top:12px;line-height:1.7}
+.mb-form{border-top:1px solid #ffffff1c;padding:28px 32px 32px;background:#070a1038}.mb-form-heading{margin-bottom:24px}
+.mb-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}.mb-form fieldset{border:0;margin:0;padding:0;min-width:0}
+.mb-fields label{display:block;color:#d4cedd;font-size:12px}.mb-fields label span{color:#8e879c;font-size:11px}
+.mb-fields input,.mb-fields textarea{display:block;width:100%;background:#080a1080;border:1px solid #ffffff26;border-radius:10px;padding:12px 14px;color:#f7f5f8;font:14px/1.5 Inter,Arial,sans-serif;margin-top:8px;resize:vertical}
+.mb-fields input:focus,.mb-fields textarea:focus{border-color:#e53935}.mb-fields input[readonly],.mb-fields textarea[readonly]{color:#c1b9ce}
+.mb-form-footer{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:28px}.meeting-booking .mb-form-footer p{font-size:11px;color:#9b93aa;max-width:300px;line-height:1.7}
+.meeting-booking .mb-primary{background:#e53935;border-color:#e53935;border-radius:40px;padding:14px 23px;font-size:13px;color:white;white-space:nowrap}
+.meeting-booking .mb-primary:hover:not(:disabled){background:#c8322f;border-color:#fb6c67;transform:translateY(-1px)}
+.mb-trap{position:absolute;left:-10000px}
+.meeting-booking .mb-notice,.mb-booking-summary{margin:24px 32px;padding:18px 22px;border:1px solid #e5393555;background:#e539350d;border-radius:14px}
+.meeting-booking .mb-notice p,.mb-booking-summary p{font-size:14px;line-height:1.7;color:#e2dbe9}.mb-notice a{display:inline-block;color:#88efd4;font-size:12px;margin-top:8px}
+.mb-booking-summary{border-color:#ffffff26;background:#ffffff04}.mb-booking-summary>div{color:#a8a0b6;font-size:12px;margin-top:10px}.mb-booking-summary a{color:#88efd4;display:block;margin-top:8px}
+.mb-admin{padding:24px 32px 30px;border-top:1px solid #ffffff1c}.meeting-booking .mb-admin p{font-size:13px;color:#b4abbe;margin-bottom:18px}.mb-admin>div{display:flex;gap:10px;flex-wrap:wrap}
+.mb-receipt{padding:48px 32px}.meeting-booking.mb-receipt h3{font-size:36px;margin:14px 0}.meeting-booking.mb-receipt p{max-width:520px;color:#c9c0d5;font-size:15px;line-height:1.8}.mb-receipt a{display:inline-flex;gap:8px;align-items:center;color:#88efd4;margin-top:24px}.mb-success-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:1px solid #88efd445;color:#88efd4;border-radius:50%;margin-bottom:26px}
+.process-booking{margin-top:64px;padding-top:40px;border-top:1px solid #ffffff26}.process-booking-intro{display:flex;align-items:center;justify-content:space-between;gap:30px}.guide .process-booking-intro h3{font-size:clamp(26px,3vw,38px);margin:12px 0}.guide .process-booking-intro p{font-size:15px;color:#bfb8c9}.guide .process-booking-button{border:1px solid #e53935;background:#e53935;color:white;padding:15px 24px;flex-shrink:0}.guide .process-booking-button:hover{background:#c8322f;color:white}#process-calendar{margin-top:30px}
+.meeting-page{min-height:100vh;background:linear-gradient(110deg,#10151af5,#171522e8),url('/images/zovac-atmosphere.webp') center/cover fixed}.meeting-page-header{border-bottom:1px solid #ffffff1c;padding:26px max(6vw,24px);display:flex;justify-content:space-between;align-items:center;gap:22px}.meeting-page-header>a:last-child{font:12px Inter,Arial,sans-serif;color:#bfb8cb}.meeting-page-main{max-width:1050px;width:88%;margin:auto;padding:64px 0 100px}.meeting-page-main>p{color:#b4aabd;font-size:15px;max-width:620px;line-height:1.8;margin:18px 0 36px}.meeting-page-main>h1{font-size:clamp(36px,5vw,60px);letter-spacing:-.045em;font-weight:500;line-height:1.1}.meeting-page-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:30px;font-size:12px;color:#9b92aa}
+@media(max-width:700px){.mb-layout{grid-template-columns:1fr}.mb-calendar{border-right:0;border-bottom:1px solid #ffffff1c}.mb-heading{align-items:flex-start;flex-direction:column;gap:16px}.mb-heading,.mb-calendar,.mb-selection,.mb-form,.mb-admin{padding:24px 20px}.mb-days{gap:8px}.meeting-booking .mb-days button{aspect-ratio:auto;min-height:44px}.mb-fields{grid-template-columns:1fr}.mb-times{grid-template-columns:repeat(3,minmax(0,1fr));max-height:180px}.mb-form-footer,.process-booking-intro{align-items:flex-start;flex-direction:column;gap:20px}.meeting-booking .mb-notice,.mb-booking-summary{margin:20px}.mb-calendar-heading{margin-bottom:16px}.meeting-page-main{padding-top:40px}.meeting-page-header .nav-logo{font-size:1.05rem}.meeting-page-footer{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){#process-calendar{animation:bookingReveal .28s ease-out}@keyframes bookingReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){.meeting-booking button{transition:none}}
