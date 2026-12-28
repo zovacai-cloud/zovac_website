@@ -18,7 +18,7 @@ html{scroll-padding-top:90px}
 .hero,.cta{background:radial-gradient(ellipse at 76% 44%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 48%)}
 .hero{overflow:hidden}
 .hero .wrap,.intro{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%;padding-block:clamp(72px,9vw,145px)}
-.eyebrow,figcaption,.card:before{font:600 11px/1.6 monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.eyebrow,figcaption{font:600 15px/1.6 Inter,Arial,sans-serif;color:var(--accent)}
 h1,h2,h3{font:500 clamp(42px,4vw,60px)/1.06 'Space Grotesk',Arial,sans-serif;letter-spacing:-.05em;margin:18px 0;text-wrap:balance}
 h1{font-size:clamp(60px,6.6vw,92px);line-height:1}
 em{font-style:normal;color:var(--accent)}
@@ -39,9 +39,8 @@ figcaption{position:absolute;bottom:-5%;width:100%;text-align:center}
 #details .eyebrow{color:#555}
 .intro{align-items:start;padding-block:80px}
 #details+.section,.cta,.other{padding-block:88px}
-.cards,.otherlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:item;margin-top:40px}
+.cards,.otherlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
 .card,.otherlinks a{padding:28px;border-radius:18px;background:#141416;border:1px solid #ffffff21;transition:.3s}
-.card:before{counter-increment:item;content:' / 0' counter(item);display:block;margin-bottom:48px}
 h3{font-size:26px;letter-spacing:-.03em}
 .statement{background:#101012}
 .statement img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:16px}
@@ -83,3 +82,7 @@ h2{font-size:36px}
 .cta{background:linear-gradient(#08090cd9,#08090ce8),url('/images/zovac-atmosphere.webp') center/cover}
 
 .intro>*{min-width:0}summary>span{min-width:0}summary:after{flex-shrink:0}
+.ask-card{margin-top:28px;padding:28px;border-radius:18px;background:#141416;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.ask-card h3{margin:0 0 8px}.ask-card p{margin:0 0 22px}
+.ask-more{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:14px}.ask-more .whatsapp-link{margin:0;padding:8px}
+@media(min-width:881px){.ask{position:sticky;top:110px}}

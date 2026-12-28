@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, RefreshCw, Video } from 'lucide-react';
-import { dayKey, meetingApi, monthDays, publicMeetingContext, shiftMonth } from '../lib/meeting-calendar';
+import { dayKey, freeWeeks, meetingApi, publicMeetingContext } from '../lib/meeting-calendar';
 import type { MeetingContext, MeetingView } from '../lib/meeting-calendar';
 import './meeting-booking.css';
 
+const WEEKS = 5; // weeks shown at once
 type Receipt = { message: string };
 export default function MeetingBooking({ context = publicMeetingContext }: { context?: MeetingContext }) {
   const [view, setView] = useState<MeetingView | null>(null);
-  const [month, setMonth] = useState('');
+  const [page, setPage] = useState(0);
   const [day, setDay] = useState('');
   const [slot, setSlot] = useState('');
   const [loading, setLoading] = useState(true);
@@ -17,6 +18,7 @@ export default function MeetingBooking({ context = publicMeetingContext }: { con
   const [form, setForm] = useState({ name: '', email: '', company: '', example: '', website: '' });
   const requestId = useRef('');
   const mounted = useRef(false);
+  const panel = useRef<HTMLDivElement>(null);
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
@@ -25,8 +27,9 @@ export default function MeetingBooking({ context = publicMeetingContext }: { con
       setView(data);
       const preferred = data.booking?.requested && data.slots.includes(data.booking.requested) ? data.booking.requested : '';
       const initial = preferred || data.slots[0];
-      setMonth(initial ? dayKey(initial, data.zone).slice(0, 7) : dayKey(new Date().toISOString(), data.zone).slice(0, 7));
-      setDay(initial ? dayKey(initial, data.zone) : ''); setSlot(preferred);
+      const chosenDay = initial ? dayKey(initial, data.zone) : '';
+      setPage(Math.max(0, Math.floor(freeWeeks(data.slots.map(iso => dayKey(iso, data.zone))).findIndex(week => week.includes(chosenDay)) / WEEKS)));
+      setDay(chosenDay); setSlot(preferred);
       if (data.booking) { const b = data.booking; setForm({ name:b.name, email:b.email, company:b.company, example:b.example, website:'' }); }
     } catch (err) { if (mounted.current) setError(err instanceof Error ? err.message : 'The calendar is temporarily unavailable. Please email us to arrange a time.'); }
     finally { if (mounted.current) setLoading(false); }
@@ -37,13 +40,29 @@ export default function MeetingBooking({ context = publicMeetingContext }: { con
   const booking = view?.booking;
   const availableDays = new Set(view?.slots.map(iso => dayKey(iso, zone)) || []);
   const times = view?.slots.filter(iso => dayKey(iso, zone) === day) || [];
-  const months = [...new Set([...availableDays].map(date => date.slice(0, 7)))];
-  const currentMonth = month || new Date().toISOString().slice(0, 7);
-  const monthLabel = new Intl.DateTimeFormat('en-GB', { month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(currentMonth + '-01T12:00:00Z'));
+  const weeks = freeWeeks([...availableDays]);
+  const shown = weeks.slice(page * WEEKS, page * WEEKS + WEEKS);
+  const monthName = (date: string, style: 'long' | 'short') => new Intl.DateTimeFormat('en-GB', { month:style, timeZone:'UTC' }).format(new Date(date + 'T12:00:00Z'));
+  const dates = shown.flat().filter(date => availableDays.has(date));
+  const rangeLabel = dates.length ? [...new Set([dates[0], dates[dates.length - 1]].map(date => monthName(date, 'long') + ' ' + date.slice(0, 4)))].join(' to ') : 'Free dates';
   const timeLabel = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone:zone, hour:'numeric', minute:'2-digit', hour12:true }).format(new Date(iso));
   const fullLabel = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone:zone, weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', hour12:true }).format(new Date(iso));
   const pending = booking?.status === 'pending' && !context.admin;
   const disabled = loading || sending;
+  const showForm = !!slot && !pending && !context.admin;
+  const hourOf = (iso: string) => Number(new Intl.DateTimeFormat('en-GB', { timeZone:zone, hour:'2-digit', hourCycle:'h23' }).format(new Date(iso)));
+  const parts: [string, string[]][] = [['Morning', times.filter(iso => hourOf(iso) < 12)], ['Afternoon', times.filter(iso => hourOf(iso) >= 12 && hourOf(iso) < 17)], ['Evening', times.filter(iso => hourOf(iso) >= 17)]];
+  const localLabel = (iso: string) => {
+    const options = { weekday:'short', hour:'numeric', minute:'2-digit', hour12:true } as const, date = new Date(iso);
+    const here = new Intl.DateTimeFormat('en-GB', options).format(date);
+    return here === new Intl.DateTimeFormat('en-GB', { ...options, timeZone:zone }).format(date) ? '' : here;
+  };
+  function turn(by: number) { setPage(current => current + by); setDay(''); setSlot(''); }
+  function pickDay(date: string) {
+    setDay(date); setSlot('');
+    // On a phone the times are below the calendar, so bring them into view.
+    if (window.matchMedia('(max-width: 800px)').matches) requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior:'smooth', block:'nearest' }));
+  }
   const update = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm(current => ({ ...current, [e.target.name]:e.target.value }));
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (disabled || !slot || pending) return;
@@ -64,10 +83,10 @@ export default function MeetingBooking({ context = publicMeetingContext }: { con
     } catch (err) { setError(err instanceof Error ? err.message : 'We couldn’t update the meeting. Please refresh before retrying.'); }
     finally { setSending(false); }
   }
-  if (receipt && !context.admin) return <div className="meeting-booking mb-receipt" role="status"><div className="mb-success-icon"><Check size={26} /></div><span className="mb-eyebrow">Request received</span><h3>We’ll be in touch.</h3><p>{receipt}</p><a href="mailto:zovac.ai@gmail.com">Have a question? Email us <ArrowUpRight size={16} /></a></div>;
+  if (receipt && !context.admin) return <div className="meeting-booking mb-receipt" role="status"><div className="mb-success-icon"><Check size={26} /></div><h3>Request sent</h3><p>{receipt}</p><a href="mailto:zovac.ai@gmail.com">Have a question? Email us <ArrowUpRight size={16} /></a></div>;
 
   return <div className="meeting-booking" aria-busy={disabled}>
-    <div className="mb-heading"><div><span className="mb-eyebrow">{context.admin ? 'Meeting management' : booking ? 'Your conversation' : 'A conversation about your business'}</span><h4>{context.admin ? 'Review the request.' : booking ? 'Choose a new time.' : 'Find a time that works.'}</h4></div><div className="mb-meta"><span><Clock3 size={15} />20 minutes</span><span><Video size={15} />Google Meet</span></div></div>
+    <div className="mb-heading"><h4>{context.admin ? 'Review the request' : booking ? 'Choose a new time' : 'Pick a date and time'}</h4><div className="mb-meta"><span><Clock3 size={17} />20 minutes</span><span><Video size={17} />Google Meet</span></div></div>
     {booking && <div className="mb-booking-summary"><span className="mb-eyebrow">{booking.status === 'confirmed' ? 'Confirmed meeting' : booking.status === 'pending' ? 'Awaiting approval' : booking.status === 'suggested' ? 'Suggested time' : 'Meeting details'}</span>
       <p>{booking.requested ? fullLabel(booking.requested) : booking.confirmed ? fullLabel(booking.confirmed) : booking.name}</p>
       {booking.confirmed && <div>Current meeting: {fullLabel(booking.confirmed)} · {zone}{booking.meet && <a href={booking.meet} target="_blank" rel="noopener noreferrer">Join Google Meet ↗</a>}</div>}
@@ -77,34 +96,33 @@ export default function MeetingBooking({ context = publicMeetingContext }: { con
     {receipt && <p className="mb-notice" role="status">{receipt}</p>}
     <div className="mb-layout">
       <div className="mb-calendar">
-        <div className="mb-calendar-heading"><h5>{monthLabel}</h5><div>
-          <button type="button" className="mb-month-button" aria-label="Previous month" disabled={disabled || !months.length || currentMonth <= months[0]} onClick={() => {setMonth(shiftMonth(currentMonth,-1));setDay('');setSlot('');}}><ChevronLeft size={18} /></button>
-          <button type="button" className="mb-month-button" aria-label="Next month" disabled={disabled || !months.length || currentMonth >= months[months.length-1]} onClick={() => {setMonth(shiftMonth(currentMonth,1));setDay('');setSlot('');}}><ChevronRight size={18} /></button>
-        </div></div>
-        <div className="mb-weekdays" aria-hidden="true">{['M','T','W','T','F','S','S'].map((label,i) => <span key={i}>{label}</span>)}</div>
-        <div className="mb-days" role="group" aria-label={`Available dates in ${monthLabel}`}>
-          {monthDays(currentMonth).map((date,i) => date ? <button key={date} type="button" disabled={disabled || !availableDays.has(date) || pending} aria-pressed={day === date} aria-label={`${new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}${availableDays.has(date) ? ', available' : ', unavailable'}`} onClick={() => {setDay(date);setSlot('');}}>{Number(date.slice(-2))}<i aria-hidden="true" /></button> : <span key={'empty-'+i} />)}
+        <div className="mb-calendar-heading"><h5>{loading ? 'Dates' : rangeLabel}</h5>{weeks.length > WEEKS && <div>
+          <button type="button" className="mb-month-button" aria-label="Earlier dates" disabled={disabled || page === 0} onClick={() => turn(-1)}><ChevronLeft size={18} /></button>
+          <button type="button" className="mb-month-button" aria-label="Later dates" disabled={disabled || (page + 1) * WEEKS >= weeks.length} onClick={() => turn(1)}><ChevronRight size={18} /></button>
+        </div>}</div>
+        <div className="mb-weekdays" aria-hidden="true">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(label => <span key={label}>{label}</span>)}</div>
+        <div className="mb-days" role="group" aria-label={`Available dates, ${rangeLabel}`}>
+          {loading ? Array.from({ length:35 }, (_, i) => <span key={i} className="mb-wait" />) : shown.flat().map((date, i) => <button key={date} type="button" disabled={disabled || !availableDays.has(date) || pending} aria-pressed={day === date} aria-label={`${new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}${availableDays.has(date) ? ', available' : ', unavailable'}`} onClick={() => pickDay(date)}>{Number(date.slice(-2))}{(i === 0 || date.endsWith('-01')) && <small>{monthName(date, 'short')}</small>}</button>)}
         </div>
-        <div className="mb-calendar-footer"><span><i />Available dates</span><button className="mb-refresh" type="button" disabled={disabled} onClick={() => void load()} aria-label="Refresh available times"><RefreshCw size={14} />Refresh</button></div>
-        <p className="mb-timezone">All times in {zone.replace('_',' ')}.</p>
+        <div className="mb-calendar-footer"><span>Times are in {zone === 'Asia/Kolkata' ? 'India time (IST)' : zone.replace('_',' ')}</span><button className="mb-refresh" type="button" disabled={disabled} onClick={() => void load()} aria-label="Refresh available times"><RefreshCw size={15} />Refresh</button></div>
       </div>
-      <div className="mb-selection">
-        <span className="mb-eyebrow">{slot ? 'Your selected time' : 'Available times'}</span>
-        <h5>{loading ? 'Checking the calendar…' : day ? new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z')) : 'Select an available date'}</h5>
-        {loading ? <p className="mb-help" role="status">Finding available times for your conversation.</p> : times.length ? <div className="mb-times" role="group" aria-label="Available meeting times">{times.map(iso => <button key={iso} type="button" disabled={disabled || pending} aria-pressed={slot === iso} onClick={() => setSlot(iso)}>{timeLabel(iso)}{slot === iso && <Check size={14} />}</button>)}</div> : <div className="mb-empty"><CalendarDays size={26} /><p>{error ? 'Please try refreshing the calendar or email us.' : 'No available times here. Try another date or email us.'}</p></div>}
-        {slot && <p className="mb-selected-note"><Check size={15} />{timeLabel(slot)} · 20 minutes</p>}
-        <p className="mb-help">Your time is confirmed by email after we review your request. A Meet link will be included.</p>
+      <div className="mb-selection" ref={panel}>
+        {showForm ? <form className="mb-form" onSubmit={submit}>
+          <div className="mb-chosen"><div><strong>{fullLabel(slot)}</strong>{localLabel(slot) && <span>{localLabel(slot)} in your time zone</span>}</div><button type="button" disabled={disabled} onClick={() => setSlot('')}><ChevronLeft size={16} />Change time</button></div>
+          <fieldset disabled={disabled}><div className="mb-fields">
+            <label>Your name<input name="name" autoComplete="name" required maxLength={120} value={form.name} onChange={update} readOnly={!!booking} /></label>
+            <label>Email<input name="email" autoComplete="email" type="email" required maxLength={254} value={form.email} onChange={update} readOnly={!!booking} /></label>
+            <label className="mb-wide">Company <span>(optional)</span><input name="company" autoComplete="organization" maxLength={160} value={form.company} onChange={update} readOnly={!!booking} /></label>
+            <label className="mb-wide">What would you like to discuss? <span>(optional)</span><textarea name="example" rows={2} maxLength={2000} value={form.example} onChange={update} readOnly={!!booking} /></label>
+          </div><label className="mb-trap" aria-hidden="true">Website<input name="website" value={form.website} onChange={update} tabIndex={-1} autoComplete="off" /></label>
+          <button type="submit" className="mb-primary">{sending ? 'Sending…' : booking?.confirmed ? 'Request a reschedule' : 'Request this time'}<ArrowUpRight size={18} /></button>
+          <p className="mb-help">We review your request and send the Google Meet link by email.</p></fieldset>
+        </form> : <>
+          <h5>{loading ? 'Checking the calendar…' : day ? new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z')) : 'Choose a date'}</h5>
+          {loading ? <p className="mb-help" role="status">Finding available times.</p> : times.length ? parts.map(([label, list]) => list.length > 0 && <div key={label} className="mb-part"><span>{label}</span><div className="mb-times" role="group" aria-label={`${label} times`}>{list.map(iso => <button key={iso} type="button" disabled={disabled || pending} aria-pressed={slot === iso} onClick={() => setSlot(iso)}>{timeLabel(iso)}</button>)}</div></div>) : <div className="mb-empty"><CalendarDays size={28} /><p>{error ? 'Please refresh the calendar or email us.' : day ? 'No times are left on this date. Try another one.' : 'Highlighted dates have free times.'}</p></div>}
+        </>}
       </div>
     </div>
-    {context.admin ? <div className="mb-admin"><p>Approve the requested time, suggest the time selected above, or decline the request.</p><div><button className="mb-primary" type="button" disabled={disabled || booking?.status !== 'pending'} onClick={() => void review('approve')}>Approve request <Check size={16} /></button><button className="mb-secondary" type="button" disabled={disabled || !slot} onClick={() => void review('suggest')}>Suggest selected time</button><button className="mb-secondary" type="button" disabled={disabled || !booking || !['pending','suggested','expired'].includes(booking.status)} onClick={() => void review('decline')}>Decline request</button></div></div> : slot && !pending && <form className="mb-form" onSubmit={submit}>
-      <div className="mb-form-heading"><span className="mb-eyebrow">A few details</span><h5>{booking ? 'Your details, ready to go.' : 'Tell us a little about yourself.'}</h5></div>
-      <fieldset disabled={disabled}><div className="mb-fields">
-        <label>Your name<input name="name" autoComplete="name" required maxLength={120} value={form.name} onChange={update} readOnly={!!booking} /></label>
-        <label>Email<input name="email" autoComplete="email" type="email" required maxLength={254} value={form.email} onChange={update} readOnly={!!booking} /></label>
-        <label>Company <span>(optional)</span><input name="company" autoComplete="organization" maxLength={160} value={form.company} onChange={update} readOnly={!!booking} /></label>
-        <label>What would you like to discuss? <span>(optional)</span><textarea name="example" rows={2} maxLength={2000} value={form.example} onChange={update} readOnly={!!booking} /></label>
-      </div><label className="mb-trap" aria-hidden="true">Website<input name="website" value={form.website} onChange={update} tabIndex={-1} autoComplete="off" /></label>
-      <div className="mb-form-footer"><p>We use your details to arrange this conversation and manage any changes.</p><button type="submit" className="mb-primary">{sending ? 'Sending…' : booking?.confirmed ? 'Request a reschedule' : 'Request this time'}<ArrowUpRight size={17} /></button></div></fieldset>
-    </form>}
+    {context.admin ? <div className="mb-admin"><p>Approve the requested time, suggest the time selected above, or decline the request.</p><div><button className="mb-primary" type="button" disabled={disabled || booking?.status !== 'pending'} onClick={() => void review('approve')}>Approve request <Check size={16} /></button><button className="mb-secondary" type="button" disabled={disabled || !slot} onClick={() => void review('suggest')}>Suggest selected time</button><button className="mb-secondary" type="button" disabled={disabled || !booking || !['pending','suggested','expired'].includes(booking.status)} onClick={() => void review('decline')}>Decline request</button></div></div> : null}
   </div>;
 }

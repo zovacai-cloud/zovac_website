@@ -25,8 +25,8 @@ export default function Process() {
       <div className="track"><small>Our process</small><h2>How we work together<span>.</span></h2>
         <img src="/images/server-room.jpg" alt="" loading="lazy"/>
       </div>
-      <ol>{steps.map(([title, copy],i)=><li key={title}>
-        <small>0{i+1} / 04</small><h3>{title}</h3><p>{copy}</p>
+      <ol>{steps.map(([title, copy])=><li key={title}>
+        <h3>{title}</h3><p>{copy}</p>
       </li>)}</ol>
     </div>
     <div id="process-booking" className="process-booking scroll-mt-24">
@@ -52,7 +52,10 @@ const questions = [
 
 export function Questions() {
   return <section id="faq" className="guide paper"><div className="frame split">
-    <div><small>Frequently asked questions</small><h2>Before you get in touch<span>.</span></h2><a className="pill" href="#contact">Ask a question ↗</a><p><a className="underline" href="/guides/what-should-a-small-team-automate-first/">What should a small team automate first? Read the guide ↗</a></p></div>
+    <div className="faq-side"><h2>Common questions<span>.</span></h2>
+      <div className="faq-ask"><h3>Still have a question?</h3><p>Tell us what you need. We’ll reply by email.</p>
+        <a className="faq-button" href="#contact">Contact us</a><a className="underline" href="#process-booking">Or book a 20-minute call</a></div>
+      <p><a className="underline" href="/guides/what-should-a-small-team-automate-first/">Read our guide: what should a small team automate first?</a></p></div>
     <div>{questions.map(([q,a],i)=><details key={q} open={i===0}><summary><span><BrandText text={q} /></span></summary><p><BrandText text={a} /></p></details>)}</div>
     <script type="application/ld+json">{JSON.stringify({
       '@context':'https://schema.org', '@type':'FAQPage',

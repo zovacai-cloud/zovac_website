@@ -10,13 +10,20 @@ const servicesList = [
   'Workflow automation',
   'Custom software & web development',
   'Website development',
+  'Product demo videos',
   'Not Sure — Need Consultation',
 ];
+
+// An older deployment of apps-script/Code.gs refuses the new name before saving anything.
+// The form then sends the older name once, so no enquiry is lost before the script is deployed again.
+const olderName = (service: string) => service === 'Product demo videos' ? 'ZOVAC Media Production (coming soon)' : service;
 
 const serviceFromPage: Record<string, string> = {
   'workflow-automation': servicesList[0],
   'software-web-development': servicesList[1],
   'website-development': servicesList[2],
+  'product-demo-videos': servicesList[3],
+  'media-production': servicesList[3],
 };
 
 export default function Contact() {
@@ -76,16 +83,23 @@ export default function Contact() {
 
     setIsLoading(true);
     try {
+      const send = async (data: typeof submission) => {
       const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         // A plain-text body lets the browser send this cross-origin POST without preflight.
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify(submission),
+        body: JSON.stringify(data),
         credentials: 'omit',
         signal: AbortSignal.timeout(30000),
       });
       if (!response.ok) throw new Error('Unexpected Apps Script response');
-      const result = await response.json();
+      return response.json();
+      };
+      let result = await send(submission);
+      const older = selectedServices.map(olderName);
+      if (result?.code === 'invalid' && older.join() !== selectedServices.join()) {
+        result = await send({ ...submission, services: older, service: older.join(', ') });
+      }
       if (result?.ok === true) {
         setSubmitted(true);
       } else if (result?.code === 'test_entry') {

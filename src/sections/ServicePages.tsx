@@ -6,7 +6,7 @@ const services = [
   ['Workflow automation', 'We keep chasing updates.', 'Send requests to the right person, send reminders and use AI agents to handle routine steps, with your team reviewing unusual cases.', 'workflow-automation', 'service-automation', '#66efce'],
   ['Custom software', 'Our work is scattered across tools.', 'Bring client records, approvals and reports together in a web app built around your team.', 'software-web-development', 'geometry-2', '#b6a2ff'],
   ['Website development', 'Visitors leave without asking for a quote.', 'Show buyers what you do, answer their questions and give them a direct way to enquire.', 'website-development', 'service-ai', '#ffad70'],
-  ['Media production · Coming soon', 'Our product is hard to explain.', 'Explore our plans for short demos, founder stories and campaign videos.', 'media-production', 'geometry-3', '#ff8eb7'],
+  ['Product demo videos', 'Our product is hard to explain.', 'Show what your software does in a short video made from your real screens.', 'product-demo-videos', 'geometry-3', '#ff8eb7'],
 ]
 
 const examples = [
@@ -44,8 +44,8 @@ export function Budget() {
         <div className="choices">{examples.map(([title], i) =>
           <button key={title} aria-pressed={choice===i} onClick={()=>choose(i)}>{title}</button>)}</div>
         <div aria-live="polite"><div className="phases" key={choice}>
-          <strong>01 &nbsp; Start here</strong><p>{examples[choice][1]}</p>
-          <strong>02 &nbsp; Add later</strong><p>{examples[choice][2]}</p>
+          <strong>Start here</strong><p>{examples[choice][1]}</p>
+          <strong>Add later</strong><p>{examples[choice][2]}</p>
         </div></div>
       </div>
     </div></section>

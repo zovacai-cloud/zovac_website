@@ -3,6 +3,7 @@ const CONTACT_SERVICES = [
   'Workflow automation',
   'Custom software & web development',
   'Website development',
+  'Product demo videos',
   'ZOVAC Media Production (coming soon)',
   'Not Sure — Need Consultation',
 ];

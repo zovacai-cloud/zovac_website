@@ -18,6 +18,17 @@ export function monthDays(month: string): (string | null)[] {
   const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
   return [...Array.from({ length: offset }, () => null), ...Array.from({ length }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)];
 }
+export function shiftDate(date: string, days: number) {
+  return new Date(Date.parse(date + 'T12:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+}
+// Whole weeks, Monday first, from the first free date to the last. Weeks without any free date at either end are left out.
+export function freeWeeks(dates: string[]): string[][] {
+  if (!dates.length) return [];
+  const sorted = [...dates].sort(), last = sorted[sorted.length - 1], weeks: string[][] = [];
+  const weekday = (new Date(sorted[0] + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  for (let monday = shiftDate(sorted[0], -weekday); monday <= last; monday = shiftDate(monday, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => shiftDate(monday, i)));
+  return weeks;
+}
 export function shiftMonth(month: string, delta: number) {
   const [year, number] = month.split('-').map(Number);
   return new Date(Date.UTC(year, number - 1 + delta, 1)).toISOString().slice(0, 7);

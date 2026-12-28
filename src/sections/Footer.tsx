@@ -12,7 +12,7 @@ export default function Footer() {
               ZOVAC<span className="logo-dot"></span>
             </a>
             <p className="font-body text-white/50 text-sm leading-relaxed mt-4 max-w-xs">
-              Workflow automation, custom software and websites for growing businesses.
+              Workflow automation, custom software, websites and product demo videos.
             </p>
           </div>
 
@@ -23,10 +23,11 @@ export default function Footer() {
               <li><a className="text-white/70 text-sm" href="#faq">Frequently asked questions</a></li>
               {[
                 ['Practical guide: your first automation', '/guides/what-should-a-small-team-automate-first/'],
+                ['Guide: how to make a product demo video', '/guides/how-to-make-a-product-demo-video/'],
                 ['Workflow automation', '/workflow-automation/'],
                 ['Custom software & web development', '/software-web-development/'],
                 ['Website development', '/website-development/'],
-                ['Media production · coming soon', '/media-production/'],
+                ['Product demo videos', '/product-demo-videos/'],
               ].map(([label, href]) => <li key={href}><a href={href} className="font-body text-white/50 text-sm hover:text-[#E53935] transition-colors">{label}</a></li>)}
             </ul>
           </div>

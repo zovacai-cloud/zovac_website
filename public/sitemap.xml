@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zovac.netlify.app/</loc></url>
-  <url><loc>https://zovac.netlify.app/workflow-automation/</loc></url>
-  <url><loc>https://zovac.netlify.app/software-web-development/</loc></url>
-  <url><loc>https://zovac.netlify.app/website-development/</loc></url>
-  <url><loc>https://zovac.netlify.app/guides/what-should-a-small-team-automate-first/</loc></url>
-  <url><loc>https://zovac.netlify.app/media-production/</loc></url>
+  <url><loc>https://zovac.netlify.app/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://zovac.netlify.app/product-demo-videos/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://zovac.netlify.app/workflow-automation/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://zovac.netlify.app/software-web-development/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://zovac.netlify.app/website-development/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://zovac.netlify.app/guides/what-should-a-small-team-automate-first/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://zovac.netlify.app/guides/how-to-make-a-product-demo-video/</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>
