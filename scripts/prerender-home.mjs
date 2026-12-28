@@ -22,3 +22,7 @@ try {
 } finally {
   await vite.close()
 }
+
+// The published copy says which commit it came from, so ZOVAC Desk can tell when a new version is live.
+const { writeFileSync } = await import('node:fs');
+writeFileSync('dist/version.txt', process.env.COMMIT_REF || 'local');
