@@ -34,7 +34,7 @@ check('demo video service is linked everywhere and its form works before and aft
  assert.ok(contact.includes("'product-demo-videos': servicesList[3]"));
  const [,name,older]=/service === '([^']+)' \? '([^']+)'/.exec(contact);for(const text of [name,older])assert.ok(script.includes(`'${text}'`));
  const page=readFileSync('product-demo-videos/index.html','utf8');
- for(const text of ['/?service=product-demo-videos#contact','mailto:','wa.me/','class="cta"','0jH2vjeskLQ','K56v_hRrSJ8','p8a4EC3aOcI'])assert.ok(page.includes(text),text);
+ for(const text of ['/?service=product-demo-videos#contact','mailto:','wa.me/','class="cta"','0jH2vjeskLQ','K56v_hRrSJ8','wioY8SwnIZo'])assert.ok(page.includes(text),text);
  assert.ok(page.indexOf('data-lead="0jH2vjeskLQ"')<page.indexOf('data-video="K56v_hRrSJ8"'));assert.ok(!/coming soon|\bluna\b|\bcrumb\b/i.test(page));
 });
 check('every indexed page has its own title, description, canonical address, valid data and a sitemap entry',()=>{
